@@ -9,7 +9,7 @@ saved in [`figures/`](figures/) for the report.
 |---|---|---|
 | 0 | Setup, samples, cross-section checks | done |
 | 1 | Diphoton selection, $m_{\gamma\gamma}$, trigger study, inclusive sensitivity | done |
-| 2 | Top-quark (hadronic / leptonic) selection | — |
+| 2 | Top-quark (hadronic / leptonic) selection, b-tag working-point choice | done |
 | 3 | XGBoost BDT | — |
 | 4 | Categories | — |
 | 5 | Signal and background models | — |
