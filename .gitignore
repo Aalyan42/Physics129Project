@@ -1,0 +1,9 @@
+# Large inputs: download separately (see README)
+rootfiles/
+# Regenerable intermediate files
+cache/
+# Python / Jupyter / OS clutter
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

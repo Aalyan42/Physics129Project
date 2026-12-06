@@ -1,2 +1,49 @@
 # Physics129Project
-Fall 2026 Physics 129 Final Project - Measure the strength of the Higgs–top Yukawa interaction from ATLAS data
+Fall 2026 Physics 129 Final Project — measure the strength of the Higgs–top Yukawa interaction from ATLAS data,
+using $t\bar tH$ production with $H\to\gamma\gamma$ in the 2015–2016 ATLAS Open Data (13 TeV, 36.1 fb⁻¹).
+
+The whole analysis is in one notebook: **[`ttH_yukawa_analysis.ipynb`](ttH_yukawa_analysis.ipynb)**. All plots are also
+saved in [`figures/`](figures/) for the report.
+
+| Part | Content | Status |
+|---|---|---|
+| 0 | Setup, samples, cross-section checks | done |
+| 1 | Diphoton selection, $m_{\gamma\gamma}$, trigger study, inclusive sensitivity | done |
+| 2 | Top-quark (hadronic / leptonic) selection | — |
+| 3 | XGBoost BDT | — |
+| 4 | Categories | — |
+| 5 | Signal and background models | — |
+| 6 | Likelihood fit, unblinding | — |
+| 7 | Top Yukawa coupling $\kappa_t$ | — |
+
+## Setup
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m ipykernel install --user --name physics129 --display-name "Python (Physics129)"
+```
+Open the notebook with the **Python (Physics129)** kernel.
+
+## Input files (not in git — about 10.5 GB)
+
+The ROOT files are too large for GitHub. Download them from the CERN Open Data Portal into `rootfiles/`:
+
+* **Data** (`rootfiles/`): all 16 files of the *GamGam* skim, CERN record
+  [93915](https://opendata.cern.ch/record/93915) — `ODEO_FEB2025_v0_GamGam_data15_period{D,E,F,G,H,J}.GamGam.root` and
+  `ODEO_FEB2025_v0_GamGam_data16_period{A,B,C,D,E,F,G,I,K,L}.GamGam.root` (9.3 GB).
+* **Monte Carlo** (`rootfiles/mc/`): from CERN record [93922](https://opendata.cern.ch/record/93922), the files
+  `ODEO_FEB2025_v0_GamGam_mc_<DSID>.*.GamGam.root` for these DSIDs (1.2 GB):
+
+| Role | DSIDs |
+|---|---|
+| $t\bar tH$ signal | 346525 |
+| Other Higgs (ggF, VBF, WH, ZH, ggZH, tHjb, tWH) | 343981, 346214, 345317, 345318, 345319, 345061, 346188, 346486 |
+| Continuum ($\gamma\gamma$, $t\bar t\gamma$, $t\bar t$) | 364352, 410389, 410087, 410470, 410471 |
+| Alternative generators (systematics) | 346526, 346189, 346797 |
+
+The first notebook run reads every ROOT file (~15 min) and writes a Parquet cache to `cache/`; later runs take seconds.
+Set `REBUILD_CACHE = True` in the configuration cell to force a re-read.
+
+## Blinding
+Data with $120 < m_{\gamma\gamma} < 130$ GeV are hidden in every plot and fit until Part 6.
