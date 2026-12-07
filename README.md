@@ -13,7 +13,7 @@ saved in [`figures/`](figures/) for the report.
 | 3 | XGBoost BDTs (hadronic kept; leptonic falls back to cut-based) | done |
 | 4 | Signal-purity categories (2 hadronic BDT categories + 1 leptonic) | done |
 | 5 | Signal and background models, efficiency, systematic uncertainties | done |
-| 6 | Likelihood fit, unblinding | — |
+| 6 | Likelihood fit: expected results done (blinded); unblinding next | in progress |
 | 7 | Top Yukawa coupling $\kappa_t$ | — |
 
 ## Setup
