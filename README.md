@@ -13,7 +13,7 @@ saved in [`figures/`](figures/) for the report.
 | 3 | XGBoost BDTs (hadronic kept; leptonic falls back to cut-based) | done |
 | 4 | Signal-purity categories (2 hadronic BDT categories + 1 leptonic) | done |
 | 5 | Signal and background models, efficiency, systematic uncertainties | done |
-| 6 | Likelihood fit: expected results done (blinded); unblinding next | in progress |
+| 6 | Likelihood fit, expected results, unblinding: $\mu_{t\bar tH}=1.97^{+0.99}_{-0.81}$, $Z=2.8\sigma$ | done |
 | 7 | Top Yukawa coupling $\kappa_t$ | — |
 
 ## Setup
@@ -46,4 +46,4 @@ The first notebook run reads every ROOT file (~15 min) and writes a Parquet cach
 Set `REBUILD_CACHE = True` in the configuration cell to force a re-read.
 
 ## Blinding
-Data with $120 < m_{\gamma\gamma} < 130$ GeV are hidden in every plot and fit until Part 6.
+Data with $120 < m_{\gamma\gamma} < 130$ GeV were hidden in every plot and fit until Part 6. The analysis was frozen (commit `2c78ce0`) before the data were unblinded once.
