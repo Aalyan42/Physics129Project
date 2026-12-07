@@ -11,7 +11,7 @@ saved in [`figures/`](figures/) for the report.
 | 1 | Diphoton selection, $m_{\gamma\gamma}$, trigger study, inclusive sensitivity | done |
 | 2 | Top-quark (hadronic / leptonic) selection, b-tag working-point choice | done |
 | 3 | XGBoost BDTs (hadronic kept; leptonic falls back to cut-based) | done |
-| 4 | Categories | — |
+| 4 | Signal-purity categories (2 hadronic BDT categories + 1 leptonic) | done |
 | 5 | Signal and background models | — |
 | 6 | Likelihood fit, unblinding | — |
 | 7 | Top Yukawa coupling $\kappa_t$ | — |
