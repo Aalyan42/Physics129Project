@@ -15,6 +15,7 @@ saved in [`figures/`](figures/) for the report.
 | 5 | Signal and background models, efficiency, systematic uncertainties | done |
 | 6 | Likelihood fit, expected results, unblinding: $\mu_{t\bar tH}=1.97^{+0.99}_{-0.81}$, $Z=2.8\sigma$ | done |
 | 7 | Top Yukawa coupling: $\kappa_t=1.41^{+0.32}_{-0.33}$ ($\mathcal{B}_{\gamma\gamma}$ fixed), interpretations, final results | done |
+| 8 | Summary, limitations, grading-point map | done |
 
 ## Setup
 
