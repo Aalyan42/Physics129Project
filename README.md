@@ -16,6 +16,18 @@ saved in [`figures/`](figures/) for the report.
 | 6 | Likelihood fit, expected results, unblinding: $\mu_{t\bar tH}=1.97^{+0.99}_{-0.81}$, $Z=2.8\sigma$ | done |
 | 7 | Top Yukawa coupling: $\kappa_t=1.41^{+0.32}_{-0.33}$ ($\mathcal{B}_{\gamma\gamma}$ fixed), interpretations, final results | done |
 | 8 | Summary, limitations, grading-point map | done |
+| 9 | Validation after unblinding (nominal result unchanged, git tag `nominal-v1`) | done |
+
+## Report
+
+| File | Content |
+|---|---|
+| [`report/validation_report.md`](report/validation_report.md) | every issue of the technical review: what was checked, numbers, decisions, open points |
+| [`report/ttH_manuscript.pdf`](report/ttH_manuscript.pdf) | the scientific report |
+| [`report/ttH_manuscript_overleaf.zip`](report/ttH_manuscript_overleaf.zip) | LaTeX source for Overleaf (New Project → Upload Project) |
+| [`results/`](results/) | all result tables (CSV) and `report_numbers.tex`, written by Part 9 of the notebook |
+
+The numbers in the LaTeX text are read from `numbers.tex`, a copy of `results/report_numbers.tex`.
 
 ## Setup
 
@@ -43,7 +55,8 @@ The ROOT files are too large for GitHub. Download them from the CERN Open Data P
 | Continuum ($\gamma\gamma$, $t\bar t\gamma$, $t\bar t$) | 364352, 410389, 410087, 410470, 410471 |
 | Alternative generators (systematics) | 346526, 346189, 346797 |
 
-The first notebook run reads every ROOT file (~15 min) and writes a Parquet cache to `cache/`; later runs take seconds.
+The first notebook run reads every ROOT file (~15 min) and writes a Parquet cache to `cache/`; later runs take ~15 min in total.
+The 84 000 pseudo-experiments of Part 9 are read from `results/pseudo_experiments.npz`; set `RERUN_PSEUDO_EXPERIMENTS = True` to regenerate them (~25 min).
 Set `REBUILD_CACHE = True` in the configuration cell to force a re-read.
 
 ## Blinding

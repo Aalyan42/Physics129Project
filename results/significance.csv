@@ -1,0 +1,12 @@
+,value
+observed q0,7.883531066137735
+asymptotic p-value,0.0024943490555391075
+asymptotic Z,2.807762644195149
+pseudo-experiments with q0 >= observed,158
+calibrated p-value,0.0026333333333333334
+its statistical error,0.00020949675149960892
+calibrated Z,2.790254241633103
+"calibrated Z, range from the statistical error",2.77 - 2.82
+SM compatibility: asymptotic p-value (two-sided),0.22273154453033067
+SM compatibility: calibrated p-value,0.2365
+fraction of SM pseudo-experiments with mu_hat >= observed,0.12933333333333333
