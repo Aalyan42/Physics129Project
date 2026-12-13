@@ -1,13 +1,13 @@
-% Physics 129 final report. Compile with pdfLaTeX + BibTeX (Overleaf default).
-% Every \val{key} below is a number computed by the analysis notebook and exported to numbers.tex.
+% Physics 129 final project. Overleaf: upload the zip and compile with pdfLaTeX (the default).
+% Figures are in figures/, the bibliography is in references.bib.
+% All numbers are typed out in this file; they come from the analysis notebook (see the GitHub repository).
 \documentclass[aps,prd,twocolumn,nofootinbib,superscriptaddress,floatfix]{revtex4-2}
-\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor}
-\usepackage[mathscr]{euscript}
+\usepackage{amsmath,amssymb,graphicx,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,decorations.markings}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
-\input{numbers}
-\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else\errmessage{Undefined number: #1}\fi}
-
+% Shortcuts
 \newcommand{\ttH}{\ensuremath{t\bar{t}H}}
 \newcommand{\tH}{\ensuremath{tH}}
 \newcommand{\Hyy}{\ensuremath{H\to\gamma\gamma}}
@@ -28,19 +28,14 @@
 
 \begin{document}
 
-\title{Measuring the Strength of the Higgs--Top Interaction with $t\bar{t}H$, $H\to\gamma\gamma$ Events in ATLAS Open Data}
-% Add your lab partner's name with a second \author{...} line if the report is submitted jointly.
+\title{Measuring the Strength of the Higgs--Top Interaction\\ with $t\bar{t}H$, $H\to\gamma\gamma$ Events in ATLAS Open Data}
+% Add your lab partner with a second \author{...} line if the report is submitted jointly.
 \author{Aalyan Aamir}
 \affiliation{Department of Physics, University of California, Berkeley}
 \date{December 2026}
 
 \begin{abstract}
-The Standard Model predicts how strongly the top quark interacts with the Higgs boson from the mass of the top quark alone. We test this prediction by measuring how often a Higgs boson is produced together with a top--antitop quark pair (\ttH) and decays to two photons, using 36.1\ifb\
-of proton--proton collisions at $\sqrt{s}=13\TeV$ released as ATLAS Open Data. We select two isolated photons together with the decay products of top quarks, sort the events into three categories of different purity with the help of a boosted decision tree, and fit the three diphoton mass spectra
-simultaneously with a binned Poisson likelihood. The signal region was blinded until the analysis was frozen. The measured rate is $\muttH=\val{mu.nom}$ times the Standard Model expectation, which corresponds to $\sigma_{\ttH}\times\mathcal{B}(\Hyy)=\val{rate.nom}\fb$ and, if the
-Standard Model branching fraction is assumed, to a cross section of $\val{sigma.nom}\pb$. The hypothesis of no \ttH\ production is disfavored at $\val{z.obs.tot}\sigma$, where $\val{z.exp.tot}\sigma$ was expected. This is below the conventional $3\sigma$ threshold for evidence, and the measured rate is
-compatible with the Standard Model at $\val{smsigma.obs.nom}\sigma$. Assuming further that the rate grows with the square of the coupling while $\mathcal{B}(\Hyy)$ stays fixed, we obtain the magnitude of the top Yukawa coupling, $|y_t|=\val{yt.nom}$, compared with the predicted $\val{yt.sm}$. When the coupling is
-also allowed to act in the decay and in the other production modes, the constraint weakens to two disconnected regions, and the sign of the coupling remains undetermined.
+The Standard Model predicts how strongly the top quark interacts with the Higgs boson from the mass of the top quark alone. We test this prediction by measuring how often a Higgs boson is produced together with a top-quark pair (\ttH) and decays to two photons, using 36.1\ifb\ of proton--proton collisions at $\sqrt{s}=13\TeV$ from the ATLAS Open Data. We select two photons together with the decay products of top quarks, sort the events into three categories with the help of a boosted decision tree, and fit the diphoton mass spectra with a binned Poisson likelihood. The mass spectrum in the signal region was blinded until the analysis was frozen. The measured rate is $\muttH=1.97^{+0.99}_{-0.81}$ times the Standard Model expectation. The absence of \ttH\ production is disfavored at $2.81\sigma$, where $1.46\sigma$ was expected, which is below the $3\sigma$ threshold for evidence. If the diphoton branching fraction is kept at its Standard Model value, the rate corresponds to a coupling modifier of $|\kt|=1.41^{+0.32}_{-0.33}$ and a top Yukawa coupling of $|y_t|=1.39^{+0.31}_{-0.33}$, compared with the predicted $0.991$. The result agrees with the Standard Model within $1.2\sigma$.
 \end{abstract}
 \maketitle
 
@@ -49,1097 +44,411 @@ also allowed to act in the decay and in the other production modes, the constrai
 \label{sec:intro}
 %=====================================================================
 
-\subsection{Motivation and objective}
+\subsection{Why the Higgs--top interaction}
 
-The top quark is, as far as we know, a point particle without any internal structure, and yet it weighs about as much as an entire tungsten atom. The electron, which is just as point-like, is about 340\,000 times lighter. For a long time there was no experimental handle on why the masses of the elementary
-particles are spread over such an enormous range. In the Standard Model, a fermion does not simply possess a mass. It acquires one by interacting with the Higgs field, which has a nonzero value everywhere in space, and the stronger the interaction, the heavier the particle. The strength of
-this interaction is called the Yukawa coupling. The discovery of the Higgs boson in 2012~\cite{ATLAS:2012discovery,CMS:2012discovery} confirmed that the field exists. Whether its couplings to the fermions really follow their masses is a separate question, and one that has to be answered by measuring the couplings themselves.
+The top quark is, as far as we know, a point particle without internal structure, and yet it is about 340\,000 times heavier than the electron, which is just as point-like. In the Standard Model a fermion does not simply possess a mass. It acquires one by interacting with the Higgs field, which has a nonzero value everywhere in space, and the stronger the interaction, the heavier the particle. The strength of this interaction is called the Yukawa coupling. The discovery of the Higgs boson in 2012~\cite{ATLAS:2012discovery,CMS:2012discovery} confirmed that the field exists. Whether its couplings to fermions really follow their masses has to be tested by measuring the couplings themselves.
 
-The top quark is the natural place to ask it. Because it is the heaviest known particle, its predicted coupling is close to one, while the couplings of all other fermions are smaller by a factor of forty or more. A large coupling leads to a measurable rate. It also means that if physics beyond the Standard
-Model modifies the Higgs mechanism, its effects are likely to show up here.
-
-There is an indirect way to see this coupling. Most Higgs bosons at the Large Hadron Collider (LHC) are produced by two gluons that fuse through a loop of virtual top quarks. However, the top quarks in the loop never appear in the detector, and an unknown heavy particle could run in the same loop without us noticing.
-If instead the Higgs boson is produced \emph{together} with a top quark and a top antiquark, $pp\to\ttH$, the top quarks are in the final state, and the Higgs boson was radiated directly from one of them. Counting such events tests the interaction at its source.
-
-The difficulty is that these events are extremely rare. In the data used here, we expect about two million Higgs bosons to have been produced, of which only about 18\,000 came with a top-quark pair. We further restrict ourselves to Higgs bosons that decay into two photons, which happens only 0.227\% of the time~\cite{YR4,YR4twiki}. That seems
-like a strange choice, since it leaves a total of about 42 events. The reason is that photons are measured very well. The more common decays produce quark jets or neutrinos, whose energies are poorly known or not measured at all, so the Higgs boson dissolves into a background that is many orders of magnitude larger. Two photons,
-on the other hand, can be combined into a mass with a precision of about one percent, and the Higgs boson appears as a narrow peak on top of a smooth background.
-
-ATLAS and CMS observed \ttH\ production in 2018 by combining several decay channels~\cite{ATLAS80,CMSttH}, and ATLAS has since observed it in the diphoton channel alone with about four times more data than we use~\cite{ATLASCP}. Our objective is to carry out an independent measurement of the \ttH\ rate in the diphoton
-channel with the publicly released part of these data, and to find out what it tells us about the Yukawa coupling of the top quark. To do so, we reconstruct Higgs candidates from photon pairs, use the decay products of the top quarks to suppress everything that is not \ttH, sort the remaining events by how signal-like they are, and extract the
-number of \ttH\ events from a likelihood fit to the mass spectra. Finally, we convert the measured rate into a coupling and examine which assumptions this last step requires.
-
-\subsection{Theory}
-\label{sec:theory}
-
-\subsubsection{The mass of the top quark and the Yukawa coupling}
-
-The interaction between the top quark and the Higgs field $\Phi$ enters the Standard Model Lagrangian as a product of the left-handed and right-handed components of the top-quark field with $\Phi$. Below the electroweak scale the Higgs field settles at a nonzero value. If we write the field as this constant value plus a fluctuation,
-$\Phi=(v+H)/\sqrt2$, where $v=246.22\GeV$ is the vacuum expectation value and $H$ is the physical Higgs boson, the interaction splits into two terms:
+The Higgs field settles at the value $v=246.22\GeV$. If we write it as this constant plus a fluctuation $H$, the physical Higgs boson, its interaction with the top quark splits into two terms:
 \begin{equation}
-\mathscr{L}_t=-\frac{y_t\,v}{\sqrt2}\,\bar{t}t-\frac{y_t}{\sqrt2}\,H\,\bar{t}t .
+\mathcal{L}_t=-\frac{y_t\,v}{\sqrt2}\,\bar{t}t-\frac{y_t}{\sqrt2}\,H\,\bar{t}t .
 \label{eq:lagrangian}
 \end{equation}
-The first term has the form of a mass term, so the mass of the top quark is $m_t=y_tv/\sqrt2$. The second term describes a vertex at which a top quark absorbs or emits a Higgs boson. What matters is that both terms contain the \emph{same} constant $y_t$. The Higgs mechanism therefore does not merely allow the top quark
-to have a mass. It predicts how strongly a top quark of this mass must interact with the Higgs boson:
+The first term is a mass term with $m_t=y_tv/\sqrt2$. The second describes a vertex at which a top quark emits or absorbs a Higgs boson. Both contain the \emph{same} constant $y_t$, so the mass of the top quark predicts the strength of its interaction with the Higgs boson:
 \begin{equation}
-y_t^{\mathrm{SM}}=\frac{\sqrt2\,m_t}{v}=\val{yt.sm},
+y_t^{\mathrm{SM}}=\frac{\sqrt2\,m_t}{v}=0.991,
 \label{eq:yt}
 \end{equation}
-where we used $m_t=172.57\pm0.29\GeV$~\cite{PDG2024}. This is the prediction that we test. Equation~(\ref{eq:yt}) is the tree-level relation. Once quantum corrections are included, the value of the coupling depends on the energy scale and on the renormalization scheme, so 0.991 should be read as a reference value and not as a universal constant.
+where we used $m_t=172.57\GeV$~\cite{PDG2024} and the tree-level relation. This is the prediction that we test. We express the result through the coupling modifier $\kt=y_t/y_t^{\mathrm{SM}}$, which we take to be a real number.
 
-It is convenient to measure the coupling relative to its prediction, with the coupling modifier
+The coupling can be seen indirectly, because most Higgs bosons at the Large Hadron Collider (LHC) are produced by gluons that fuse through a loop of virtual top quarks. However, an unknown heavy particle could run in the same loop without us noticing. If the Higgs boson is produced \emph{together} with a top-quark pair, $pp\to\ttH$, the top quarks are in the final state and the Higgs boson was radiated from one of them [Fig.~\ref{fig:feynman}(a)]. Counting such events tests the interaction at its source. ATLAS and CMS observed \ttH\ production in 2018~\cite{ATLAS80,CMSttH}. Our objective is an independent measurement of its rate in the diphoton channel with the publicly released part of the ATLAS data, and to find out what this rate tells us about $y_t$.
+
+\subsection{From the coupling to an event rate}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[scale=0.80, every node/.style={font=\footnotesize},
+  fermion/.style={line width=0.7pt, postaction={decorate}, decoration={markings, mark=at position 0.58 with {\arrow{>}}}},
+  gluon/.style={line width=0.6pt, decorate, decoration={coil, amplitude=2.2pt, segment length=3.6pt, aspect=0.7}},
+  boson/.style={line width=0.6pt, decorate, decoration={snake, amplitude=1.6pt, segment length=5pt}},
+  higgs/.style={line width=0.7pt, dashed},
+  yuk/.style={circle, fill=red!80!black, inner sep=1.5pt}]
+% (a) ttH production
+\begin{scope}
+\coordinate (A) at (1.15,1.1); \coordinate (B) at (1.15,-1.1); \coordinate (C) at (1.15,0);
+\draw[gluon] (0,1.1) node[left] {$g$} -- (A);
+\draw[gluon] (0,-1.1) node[left] {$g$} -- (B);
+\draw[fermion] (A) -- (2.4,1.1) node[right] {$t$};
+\draw[fermion] (C) -- (A);
+\draw[fermion] (B) -- (C);
+\draw[fermion] (2.4,-1.1) node[right] {$\bar t$} -- (B);
+\draw[higgs] (C) -- (2.4,0) node[right] {$H$};
+\node[yuk] at (C) {}; \node[left, text=red!80!black] at (C) {$y_t$};
+\node at (1.2,-1.85) {(a)};
+\end{scope}
+% (b) H -> gamma gamma through a W loop
+\begin{scope}[shift={(3.95,0)}]
+\coordinate (V) at (0.55,0); \coordinate (P) at (1.55,0.75); \coordinate (Q) at (1.55,-0.75);
+\draw[higgs] (-0.2,0) node[above] {$H$} -- (V);
+\draw[boson] (V) -- node[above left=-1pt] {$W$} (P);
+\draw[boson] (P) -- (Q); \draw[boson] (Q) -- (V);
+\draw[boson] (P) -- (2.4,0.95) node[right=-1pt] {$\gamma$};
+\draw[boson] (Q) -- (2.4,-0.95) node[right=-1pt] {$\gamma$};
+\node at (1.15,-1.85) {(b)};
+\end{scope}
+% (c) H -> gamma gamma through a top loop
+\begin{scope}[shift={(7.35,0)}]
+\coordinate (V) at (0.55,0); \coordinate (P) at (1.55,0.75); \coordinate (Q) at (1.55,-0.75);
+\draw[higgs] (-0.2,0) node[above] {$H$} -- (V);
+\draw[fermion] (V) -- node[above left=-1pt] {$t$} (P);
+\draw[fermion] (P) -- (Q); \draw[fermion] (Q) -- (V);
+\draw[boson] (P) -- (2.4,0.95) node[right=-1pt] {$\gamma$};
+\draw[boson] (Q) -- (2.4,-0.95) node[right=-1pt] {$\gamma$};
+\node[yuk] at (V) {}; \node[below=1pt, text=red!80!black] at (V) {$y_t$};
+\node at (1.15,-1.85) {(c)};
+\end{scope}
+\end{tikzpicture}
+\caption{\label{fig:feynman}Representative leading-order diagrams for (a) \ttH\ production and for the decay \Hyy\ through (b) a $W$ loop and (c) a top-quark loop. Red dots mark the top Yukawa coupling, which appears in the production and in the decay.}
+\end{figure}
+
+The leading \ttH\ amplitude contains one Higgs--top vertex and is therefore proportional to $y_t$. A rate is the square of an amplitude, so the cross section is quadratic in the coupling, $\sigma_{\ttH}=\kt^2\,\sigma_{\ttH}^{\mathrm{SM}}$. This is why counting events can measure a coupling: an interaction that is 10\% stronger gives 21\% more events. The number of signal events we expect to select is
 \begin{equation}
-\kt=\frac{y_t}{y_t^{\mathrm{SM}}} .
-\label{eq:kappa}
-\end{equation}
-We take \kt\ to be a real number that rescales the Standard Model interaction. More general modifications, for example an admixture of an interaction that violates CP symmetry, are not considered.
-
-\subsubsection{From the coupling to a number of events}
-
-The leading diagrams for $pp\to\ttH$ contain exactly one Higgs--top vertex, so the quantum mechanical amplitude is proportional to $y_t$. A production rate is given by the square of the amplitude. As long as the other couplings and the structure of the interaction remain unchanged, the cross section is therefore quadratic in the coupling,
-\begin{equation}
-\sigma_{\ttH}=\kt^2\,\sigma_{\ttH}^{\mathrm{SM}},
-\label{eq:kappasq}
-\end{equation}
-with $\sigma_{\ttH}^{\mathrm{SM}}=0.507\pb$ at 13\TeV~\cite{YR4twiki}. This is why a counting experiment can measure a coupling. If the interaction were 10\% stronger than predicted, we would see 21\% more events.
-
-A cross section is an effective area, and the integrated luminosity \Lint\ tells us how many protons were sent through each other per unit area. Their product is the number of \ttH\ events produced. Only a fraction \Byy\ of the Higgs bosons decays to two photons, and of these only a fraction $\epsilon$ falls into the
-detector, is reconstructed, and passes our selection. The expected number of signal events is therefore
-\begin{equation}
-N_{\mathrm{sig}}=\sigma_{\ttH}\;\Byy\;\epsilon\;\Lint .
+N_{\mathrm{sig}}=\sigma_{\ttH}\;\Byy\;\epsilon\;\Lint ,
 \label{eq:master}
 \end{equation}
-Equation~(\ref{eq:master}) is the backbone of the whole experiment. We obtain $\epsilon$ from simulation and \Lint\ from the published calibration. What the data determine is the product $\sigma_{\ttH}\times\Byy$. We cannot tell from the number of events alone whether more \ttH\ events were produced or whether the Higgs boson decayed to photons more often. We express the
-measured product relative to its Standard Model value through the signal strength
+where \Byy\ is the fraction of Higgs bosons that decay to two photons, $\epsilon$ the fraction of these events that is detected and selected, and \Lint\ the integrated luminosity. The data determine only the product $\sigma_{\ttH}\times\Byy$. We quote it relative to the prediction as the signal strength
 \begin{equation}
-\muttH=\frac{\sigma_{\ttH}\,\Byy}{(\sigma_{\ttH}\,\Byy)_{\mathrm{SM}}} .
+\muttH=\frac{\sigma_{\ttH}\,\Byy}{(\sigma_{\ttH}\,\Byy)_{\mathrm{SM}}} ,
 \label{eq:mu}
 \end{equation}
-The signal strength should not be confused with the coupling modifier. The first is a ratio of rates and is what we measure. The second is a ratio of couplings and follows from the first only with additional assumptions, for example $\muttH=\kt^2$ if \Byy\ is fixed.
+which equals $\kt^2$ only if \Byy\ is fixed. In general it is not, since the decay proceeds through loops of $W$ bosons and top quarks [Figs.~\ref{fig:feynman}(b) and (c)] and thus depends on several couplings. We return to this point in Sec.~\ref{sec:yukawa}.
 
-Equation~(\ref{eq:master}) counts events without asking what they look like. The same reasoning applies to any property $x$ of an event, for example the number of jets or the momentum of a photon. The \emph{differential} cross section $d\sigma/dx$ states how the cross section is distributed over the values of $x$, and the expected number of events between $x_1$ and $x_2$ is
+The same reasoning applies to any property $x$ of an event. The differential cross section $d\sigma/dx$ states how the cross section is distributed over $x$, and $N=\Lint\int\epsilon(x)\,(d\sigma/dx)\,dx$. Two processes can be separated if their differential cross sections have different shapes, and every selection in this analysis exploits such a difference.
+
+\subsection{Signature and backgrounds}
+\label{sec:signature}
+
+Table~\ref{tab:processes} lists the ways in which a Higgs boson is produced at the LHC. Gluon fusion dominates, and \ttH\ accounts for only 0.9\% of the total. We restrict ourselves further to the decay into two photons, which happens 0.227\% of the time. This leaves about 42 \ttH\ events in our data, but photons are measured so well that they can be combined into a mass with a precision of about one percent. Conservation of four-momentum gives
 \begin{equation}
-N(x_1,x_2)=\Lint\int_{x_1}^{x_2}\!\epsilon(x)\,\frac{d\sigma}{dx}\,dx .
-\label{eq:differential}
+\myy=\sqrt{2E_1E_2\,(1-\cos\psi)},
+\label{eq:mass}
 \end{equation}
-Two processes with different total rates can be separated if their differential cross sections have different shapes, and every selection in this analysis exploits such a difference. The efficiency $\epsilon(x)$ under the integral is a reminder that a distribution of reconstructed events is not yet a differential cross section.
-
-In general, both $\sigma_{\ttH}$ and \Byy\ depend on several couplings. The other production modes involve the couplings to $W$ and $Z$ bosons, and the decay \Hyy\ proceeds through loops that contain $W$ bosons as well as top quarks. We set this complication aside for now and return to it in Sec.~\ref{sec:yukawa}, where it turns out to be essential.
-
-\subsubsection{How Higgs bosons are produced, and how top quarks decay}
-
-Table~\ref{tab:processes} lists the ways in which a Higgs boson is produced at the LHC. Gluon fusion dominates. \ttH\ accounts for only 0.9\% of the total, partly because the initial partons must carry enough energy to create two top quarks and a Higgs boson, altogether about 470\GeV. A Higgs boson can also be produced with a single top quark (\tH). In this process it can be emitted from
-the top quark or from a $W$ boson, and in the Standard Model the two possibilities interfere destructively, which makes it rarer still.
+with the photon energies $E_{1,2}$ and the angle $\psi$ between them. The invariant mass does not depend on how fast the Higgs boson was moving, so all Higgs bosons appear in a narrow peak at 125\GeV.
 
 \begin{table}[tb]
-\caption{\label{tab:processes}Higgs boson production in proton--proton collisions at 13\TeV\ and the simulated samples used in this analysis, all combined with Pythia8 for the parton shower. Cross sections and their relative uncertainties (scale and parton-distribution uncertainties added in quadrature and symmetrized) are from Ref.~\cite{YR4twiki}. \textsuperscript{a}The released metadata give 0.0029\pb, see Sec.~\ref{sec:samples}.}
+\caption{\label{tab:processes}Higgs boson production at 13\TeV: cross section~\cite{YR4twiki} and expected number of events with \Hyy\ in 36.1\ifb, as produced, after the photon selection, and in the hadronic and leptonic \ttH\ regions of Sec.~\ref{sec:selection}. The last row is the number of events observed in the data outside of 120--130\GeV. $^{a}$The released simulation is normalized to 0.018\pb, see Sec.~\ref{sec:dataset}.}
 \begin{ruledtabular}
-\begin{tabular}{llcc}
-Process & Generator & $\sigma$ [pb] & Unc. \\\hline
-Gluon fusion (ggF) & Powheg & 48.6 & 6.5\% \\
-Vector-boson fusion (VBF) & Powheg & 3.78 & 2.1\% \\
-$WH$ & Powheg & 1.37 & 2.0\% \\
-$ZH$ & Powheg & 0.884 & 3.8\% \\
-\ttH & Powheg & 0.507 & 8.3\% \\
-$tHjb$ & MG5\_aMC@NLO & 0.074\textsuperscript{a} & 11\% \\
-$tWH$ & MG5\_aMC@NLO & 0.015 & 11\% \\
+\begin{tabular}{lccccc}
+Process & $\sigma$ [pb] & Produced & $\gamma\gamma$ & Had. & Lept. \\\hline
+Gluon fusion & 48.6 & 3982 & 1319 & 2.49 & 0.02 \\
+Vector-boson fusion & 3.78 & 310 & 103 & 0.11 & 0 \\
+$WH$ & 1.37 & 113 & 31.9 & 0.14 & 0.03 \\
+$ZH$ & 0.884 & 72.4 & 21.8 & 0.51 & 0.02 \\
+\tH & 0.089$^{a}$ & 1.5 & 0.52 & 0.10 & 0.07 \\
+\textbf{\ttH} & \textbf{0.507} & \textbf{41.6} & \textbf{13.7} & \textbf{4.37} & \textbf{2.60} \\\hline
+Data, sidebands & & & 248\,300 & 669 & 23 \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
 
-All of these Higgs bosons decay to photons in the same way. What sets \ttH\ apart is what surrounds the Higgs boson. A top quark decays almost always to a $W$ boson and a bottom quark, and it does so before it can form a bound state. The $W$ boson then decays to two quarks (67\%) or to a charged lepton and a neutrino (33\%)~\cite{PDG2024}.
-For a pair of top quarks this gives three kinds of final states. In about 45\% of the cases both $W$ bosons decay to quarks, and we expect six quarks, two of them bottom quarks. In about 44\% one $W$ boson decays leptonically, which leaves four quarks, one charged lepton, and a neutrino. In the remaining 11\% there are two leptons, two neutrinos, and two bottom quarks.
+What sets \ttH\ apart is what surrounds the Higgs boson. A top quark decays almost always to a $W$ boson and a bottom quark. In about 45\% of the \ttH\ events both $W$ bosons decay to quarks, which leaves six quarks, two of them bottom quarks. In the other events at least one $W$ boson gives a charged lepton and a neutrino. Each quark turns into a spray of hadrons, a jet. Jets from bottom quarks can be recognized ($b$-tagged), because hadrons containing a bottom quark travel several millimeters before they decay. Neutrinos escape and leave an imbalance \MET\ in the momentum transverse to the beams.
 
-We do not observe the quarks themselves. The strong force confines them, so each quark turns into a narrow spray of hadrons that the detector registers as a jet. Jets from bottom quarks are special, because hadrons containing a bottom quark live for about 1.5\,ps. At the energies of interest they travel several millimeters before
-they decay, and the displaced decay vertex can be seen in the tracking detector. Such jets are said to be $b$-tagged. Neutrinos leave no trace at all, but they carry away momentum, which appears as an imbalance in the plane transverse to the beams. These are the numbers at the level of quarks. In the detector, some jets are lost because they are too soft, overlap, or
-leave the instrumented region, so a real \ttH\ event usually shows fewer jets than this counting suggests.
+Two kinds of background imitate this signature, and they have to be treated differently. Pairs of photons radiated by quarks, and jets misidentified as photons, have no common parent. Their masses form a smooth \emph{continuum}, which we can measure on both sides of the peak and interpolate. Higgs bosons from the other production modes form a \emph{resonant} background at exactly the same mass as the signal. No fit to the mass spectrum can tell them apart from \ttH. They have to be suppressed through what accompanies the Higgs boson, and the remainder has to be predicted from simulation.
 
-\subsubsection{The invariant mass of two photons}
+%=====================================================================
+\section{Method}
+\label{sec:method}
+%=====================================================================
 
-The Higgs boson lives for only about $10^{-22}$\,s, so it has to be reconstructed from its decay products. Energy and momentum are conserved in the decay, which means that the four-momentum of the Higgs boson is the sum of the four-momenta of the photons, $P_H=P_1+P_2$. Squaring both sides and using the fact that photons are massless, so that
-$P_1^2=P_2^2=0$ and $|\vec p_i|=E_i$, gives
+\subsection{Dataset and simulation}
+\label{sec:dataset}
+
+The ATLAS detector~\cite{ATLAS:2008} surrounds the collision point in layers. A silicon tracker in a magnetic field measures charged particles up to a pseudorapidity of $|\eta|=2.5$ and makes $b$-tagging possible. The electromagnetic calorimeter measures electrons and photons, and its finely segmented first layer distinguishes a single photon from the two close-by photons of a neutral pion. Jets are measured in the hadronic calorimeter and muons in an outer spectrometer. We characterize particles by $\eta$, which is zero perpendicular to the beam, and by the momentum transverse to the beam, \pT.
+
+We use the two-photon selection of the ATLAS Open Data recorded in 2015 and 2016~\cite{OpenDataData}, 36.6 million events corresponding to $36.1\ifb$ with an uncertainty of 3.2\%~\cite{ATLAS36}. The \textsc{ROOT} files were read into arrays in Python, and the complete analysis is available in Ref.~\cite{Repository}. To learn how Higgs events look in the detector, we use simulated (Monte Carlo) events~\cite{OpenDataMC}, in which the process is known by construction. They serve three purposes: training the classifier, determining the efficiency of the selection, and modeling the shape of the Higgs peak. Each simulated event gets the weight
 \begin{equation}
-m_H^2=(P_1+P_2)^2=2P_1\!\cdot\!P_2=2E_1E_2\,(1-\cos\psi),
+w=w_{\mathrm{gen}}\,\frac{\sigma\,\Byy\,K\,\Lint}{\sum w_{\mathrm{gen}}}\;\prod_i \mathrm{SF}_i ,
+\label{eq:weight}
 \end{equation}
-where $\psi$ is the angle between the two photons. For any pair of photons we therefore calculate
-\begin{equation}
-\myy=\sqrt{2E_1E_2\,(1-\cos\psi)} .
-\label{eq:mass}
-\end{equation}
-The square of a four-momentum is the same in every reference frame. This means physically that it does not matter how fast the Higgs boson was moving. A Higgs boson at rest emits its photons back to back with 62.5\GeV\ each, while a fast one emits photons of higher energy at a smaller angle, and Eq.~(\ref{eq:mass}) returns the same mass in both cases. If the two photons
-did not come from a common parent, there is no reason for \myy\ to take any particular value.
+where $w_{\mathrm{gen}}$ is the weight assigned by the generator, $K$ corrects for higher orders of perturbation theory, and the scale factors $\mathrm{SF}_i$ correct known differences between simulation and data. The sum runs over all generated events, including those that were not released.
 
-\subsubsection{Two kinds of background}
+We compared the cross sections in the released files with the reference values~\cite{YR4twiki}. The five main processes agree within 0.5\%, but the value for one of the \tH\ samples, $tHjb$, is about 26 times too small. The generator setup~\cite{tHjbJO} shows that the sample contains $t$-channel production, whereas the released number is the cross section of the $s$-channel. We conclude that the metadata contain an error. We established this only after the signal region had been opened, so our nominal result keeps the released value, as it was frozen, and we quote the corrected result next to it.
 
-This leads to a distinction that shapes the entire analysis. Pairs of photons that are radiated by quarks, and jets that imitate photons because a neutral pion inside them carried most of the energy, have no common parent. Their masses form a smooth, falling distribution, which we call the \emph{continuum}. Since it is smooth, we can measure it on
-both sides of the peak and interpolate underneath it.
+\subsection{Event selection}
+\label{sec:selection}
 
-Higgs bosons from the other production modes form a \emph{resonant} background. They peak at exactly the same mass as the signal, because it is the same particle. No fit to the mass spectrum can tell them apart from \ttH, and no sideband measures them. The only way to deal with them is to suppress them through what accompanies the Higgs boson, and to predict the remainder
-from simulation.
+\emph{Photons.} The two photons with the highest \pT\ form the Higgs candidate. They must lie within $|\eta|<2.37$ but outside of $1.37<|\eta|<1.52$, where two parts of the calorimeter meet. Their mass must be between 105 and 160\GeV, which leaves sidebands on both sides of the peak. We require $\pT/\myy>0.35$ for the harder and $0.25$ for the softer photon, because photon pairs from soft radiation tend to be asymmetric. We cut on the ratio and not on \pT\ itself, since a fixed threshold would distort the spectrum that we want to fit. Both photons must pass the tight identification, which rejects neutral pions, and be isolated, i.e.\ there must be little energy around them. These requirements follow the ATLAS analysis of the same collisions~\cite{ATLAS36}. For the isolation we use the looser of the two released versions. A \ttH\ event is crowded, and the tighter version would remove another 29\% of the signal and only 27\% of the data. The released files do not contain the decision of the diphoton trigger. Our requirements imply photons above its thresholds of 35 and 25\GeV, so we apply no trigger requirement and assume an uncertainty of 1\%.
 
-\subsubsection{How precisely can a small number of events be measured?}
-\label{sec:stats}
+\emph{Top quarks.} We define two regions that exclude each other. The \emph{hadronic} region contains events without electrons or muons and with at least three jets, of which at least one is $b$-tagged. The \emph{leptonic} region contains events with at least one electron or muon and at least one $b$-tagged jet. Jets must have $\pT>25\GeV$ and $|\eta|<2.5$, leptons $\pT>10\GeV$. We ask for only three jets where six are expected, and for one $b$-tag instead of two, because some jets are always too soft, overlap, or leave the detector, and the signal is too small to pay this price several times. In the leptonic region we also reject events in which an electron and a photon have a mass within 5\GeV\ of the $Z$ boson, since an electron from $Z\to ee$ can be mistaken for a photon. The hadronic region is defined as in Ref.~\cite{ATLAS36}, except for a lower jet threshold. The leptonic one is looser, with one jet instead of two.
 
-Collisions are independent of each other, and each has a tiny probability of producing an event of interest. The number of events $n$ in such a situation follows a Poisson distribution,
-\begin{equation}
-P(n\,|\,\lambda)=\frac{\lambda^n e^{-\lambda}}{n!},
-\label{eq:poisson}
-\end{equation}
-with expectation value $\lambda$ and standard deviation $\sqrt\lambda$. Suppose that we expect $S$ signal events for $\muttH=1$, $R$ events from other Higgs processes (the resonant background), and $B$ events from the continuum in some mass window. If we observe $n$ events, the estimate of the signal strength is $\hat\mu=(n-R-B)/S$. Only $n$ fluctuates, with a standard
-deviation of $\sqrt{S+R+B}$ if the Standard Model is right, so the expected uncertainty is
+\subsection{How we judge a selection}
+
+Events occur independently of each other, so their number follows a Poisson distribution and fluctuates by its square root. If we expect $S$ signal events, $R$ resonant and $B$ continuum background events, the uncertainty of the signal strength is approximately
 \begin{equation}
 \delta\mu\simeq\frac{\sqrt{S+R+B}}{S} .
 \label{eq:dmu}
 \end{equation}
-This expression tells us what a good selection has to do. Background enters only through its square root, whereas signal enters linearly. It is worthwhile to sacrifice half of the signal if this removes more than three quarters of the background.
+Background enters through its square root, whereas signal enters linearly. It is therefore worthwhile to sacrifice half of the signal if this removes more than three quarters of the background. We use the expected $\delta\mu$ in the window $122.1<\myy<128.2\GeV$, two standard deviations around the peak, to make all choices in this analysis. For the continuum in this window we interpolate from the sidebands.
 
-The question whether there is a signal at all is answered by comparing the probability of the data with and without the signal. Inserting the expected count $n=S+R+B$ into the ratio of the two Poisson probabilities gives the expected significance~\cite{Cowan}
+An analysis can easily fool itself. If we adjusted a selection while looking at the peak, we would favor choices that happen to make the peak larger. The mass spectrum of the data between 120 and 130\GeV\ was therefore hidden until the complete analysis had been committed to a public repository~\cite{Repository}. Only total event counts, summed over the full mass range, were used before to compare the isolation requirements. For the same reason half of the simulated \ttH\ events were used only to train the classifier, and all signal predictions come from the other half.
+
+\subsection{Classifier and categories}
+\label{sec:bdtmethod}
+
+The selection above treats each observable separately, and an event either passes or fails. To exploit combinations of observables we train a boosted decision tree (BDT) with \textsc{XGBoost}~\cite{XGBoost}. A decision tree sorts events by a sequence of yes-or-no questions. In a BDT many small trees are added one after another, each trained to correct the mistakes of the previous ones, and the sum is turned into a score between 0 and 1. The score ranks events by how much they resemble simulated \ttH\ events. It is not the probability that an event is \ttH.
+
+The background sample for the training consists of data in which at least one photon fails the identification or the isolation, as in Ref.~\cite{ATLAS36}. The 21 inputs of the hadronic BDT are $\pT/\myy$ and $\eta$ of both photons, $\pT/\myy$ of the photon pair, the number of jets and $b$ jets, the sum of the jet momenta, \MET, and \pT, $\eta$, and the $b$-tagging score of the four leading jets. The diphoton mass is left out on purpose. A BDT that knew the mass would select events near 125\GeV\ and create a peak even in pure background. We used 200 trees with at most three levels and a learning rate of 0.08, settings from a course exercise that we did not tune.
+
+Cutting on the score would throw away the signal below the threshold. If we keep these events but analyze them \emph{separately}, they cannot dilute the pure sample. For small signals the squared significance of one category is $S_c^2/B_c$, and the Cauchy--Schwarz inequality states
 \begin{equation}
-Z_A=\sqrt{2\left[(S+b)\ln\!\left(1+\frac{S}{b}\right)-S\right]},\qquad b=R+B,
-\label{eq:za}
-\end{equation}
-in units of standard deviations. It reduces to the familiar $S/\sqrt{b}$ when the signal is small compared with the background. We use $\delta\mu$ as the figure of merit for all choices in this analysis, because \muttH\ is what we want to measure, and quote $Z_A$ alongside. Both formulas treat the background as perfectly known. They are good enough to compare different selections but not to quote a result.
-
-For the result itself we use the likelihood, which is the probability of the observed data as a function of the parameters. It contains the parameter of interest, \muttH, and a number of \emph{nuisance parameters}. These describe quantities that we do not care about for their own sake but do not know exactly, such as the size of the continuum or the energy calibration of the photons. For each value of
-\muttH\ we choose the nuisance parameters that describe the data best. The resulting function of \muttH\ alone is called the profile likelihood. Nuisance parameters that can compensate for a change of \muttH\ make it broader, and this is how systematic uncertainties enter the result.
-
-%=====================================================================
-\section{Method: Apparatus, Dataset, and Procedure}
-\label{sec:method}
-%=====================================================================
-
-\subsection{The ATLAS detector}
-
-We did not operate a detector ourselves. The collisions were recorded by the ATLAS Collaboration in 2015 and 2016, and we start from released files that contain the reconstructed particles of each event. It is still necessary to understand how these particles were identified, since our selection relies on the strengths of the detector and has to avoid its weaknesses.
-
-ATLAS~\cite{ATLAS:2008} surrounds one of the collision points of the LHC like the layers of an onion. The following description is based on Sec.~2 of Ref.~\cite{ATLAS36}. Closest to the beams, a silicon tracker inside a 2\,T magnetic field measures the curvature of charged-particle tracks, which gives their momentum, and locates the points where they originate. It covers $|\eta|<2.5$, with $\eta$ defined below, and is the
-reason why $b$-tagging is possible only in this range. Next comes the electromagnetic calorimeter, made of lead and liquid argon. An electron or photon entering the lead starts a cascade of bremsstrahlung and pair production, and the ionization in the argon is proportional to its energy. An electron has a track pointing to its shower. A photon does not, or it has a pair of tracks if it converted to $e^+e^-$ on the way.
-The first layer of this calorimeter is finely segmented, which allows a single photon to be distinguished from the two close-by photons of a neutral pion decay. This matters a great deal here, because jets outnumber photons by orders of magnitude. The hadronic calorimeter behind it absorbs the remaining hadrons and measures the energy of jets. Muons pass through everything
-and are measured in an outer spectrometer. The vector sum of all transverse momenta should vanish; whatever is missing is attributed to neutrinos and denoted \MET.
-
-Since the colliding partons carry unknown fractions of the proton momenta along the beam, the collision as a whole is boosted by an unknown amount in this direction. We therefore describe particles by quantities that are insensitive to such boosts. One is the momentum transverse to the beam, \pT. The other is the pseudorapidity
-$\eta=-\ln\tan(\vartheta/2)$, where $\vartheta$ is the angle to the beam. A particle perpendicular to the beam has $\eta=0$, and large $|\eta|$ means close to the beam pipe. Distances between particles are measured by $\Delta R=\sqrt{(\Delta\eta)^2+(\Delta\phi)^2}$ with the azimuthal angle $\phi$. High \pT\ is a sign that something heavy
-was produced, because the debris of ordinary proton collisions moves mostly along the beams.
-
-\subsection{Collision data and simulated events}
-\label{sec:samples}
-
-We use the \textsc{GamGam} selection of the ATLAS Open Data for education, release of February 2025~\cite{OpenDataData}. It contains events with at least two photon candidates with $\pT>25\GeV$ from the data-taking periods D--J of 2015 and A--L of 2016, in total 36\,564\,144 events in 16 files. We use the published integrated luminosity of
-$36.1\ifb$ with an uncertainty of 3.2\%~\cite[Secs.~3 and 7.2]{ATLAS36}.
-
-Data alone do not tell us how \ttH\ events look in the detector. For this we need simulated (Monte Carlo) events~\cite{OpenDataMC}, in which the process is known by construction, and which have passed through a simulation of the detector and the same reconstruction as the data. We use them for three purposes: to train the classifier, to determine how many events of each Higgs process survive the selection, and
-to model the shape of the Higgs peak. We do not use them to predict the continuum, for reasons explained in Sec.~\ref{sec:models}.
-
-A simulated sample contains an arbitrary number of events, so each event has to be given a weight that turns the sample into a prediction for our luminosity:
-\begin{equation}
-w=w_{\mathrm{gen}}\,\frac{\sigma\,\epsilon_{\mathrm{f}}\,K\,\Lint}{\sum w_{\mathrm{gen}}}\;\prod_i \mathrm{SF}_i .
-\label{eq:weight}
-\end{equation}
-Here $w_{\mathrm{gen}}$ is the weight assigned by the event generator, $\epsilon_{\mathrm{f}}$ the fraction of generated decays that the sample contains, and $K$ a correction for higher orders of perturbation theory. In the Higgs samples $\epsilon_{\mathrm{f}}$ already equals the branching fraction 0.00227, which therefore must not be applied a second time. The sum runs over all generated events, including those that did
-not make it into the released files, because otherwise we would lose track of the events that failed the two-photon requirement. The scale factors $\mathrm{SF}_i$ correct known differences between simulation and data in the pile-up of simultaneous collisions and in the efficiencies for photons, jets, $b$-tagging, electrons, and muons. The uncertainty of a sum of weighted events is $\sqrt{\sum w^2}$.
-
-As a check, we divided the branching fraction out again and compared the cross sections with the reference values~\cite{YR4twiki}. The five main processes agree within 0.5\%. One of the small samples does not. According to the released metadata, $tHjb$ production has a cross section of 0.002879\pb, about 26 times less than the reference value of 0.0743\pb. To find out which number is right, we looked up how the
-sample was generated~\cite{tHjbJO}. The generated process is $pp\to Htbj$ with intermediate $s$-channel $W$ bosons explicitly excluded, which is $t$-channel production. The number in the metadata, however, is exactly the reference cross section of the $s$-channel process~\cite{YR4twiki}. The generator's own calculation, which can be read off from the event weights, gives 0.061\pb, in agreement with ATLAS
-documentation of the same setup~\cite[Table~2.5]{Dickinson}. A further check comes from the published analysis, which expects 2.2 selected events of this process~\cite[Table~5]{ATLAS36}. We obtain 1.9 with the reference value and 0.07 with the released one. We conclude that the metadata contain an error. We established this only after the signal region had been opened. The nominal result therefore uses the released value, as it was
-frozen, and we quote the corrected result next to it. As will be shown, the difference is small for the signal strength but not for the sign of the coupling.
-
-\subsection{Separate samples for separate purposes}
-\label{sec:populations}
-
-An analysis can easily fool itself. If we adjust a selection while looking at the peak, we will favor choices that happen to make the peak larger. If we judge a classifier by the events it was trained on, it will look better than it is. We therefore divided the events into populations with well-defined roles, summarized in Table~\ref{tab:populations}.
-
-\begin{table}[tb]
-\caption{\label{tab:populations}Event populations and how they are used.}
-\begin{ruledtabular}
-\begin{tabular}{p{0.34\columnwidth}p{0.58\columnwidth}}
-Population & Use \\\hline
-Data, $120<\myy<130\GeV$ & Blinded; opened once for the final fit \\
-Data, sidebands (105--120 and 130--160\GeV) & Estimate of the continuum during the optimization; constrain it in the fit \\
-Photon control region (data with at least one photon failing identification or isolation) & Background sample for the classifier; templates for the test of the continuum model \\
-\ttH\ simulation, training half & Training of the classifier only \\
-\ttH\ simulation, evaluation half & Optimization of the score boundaries; signal prediction \\
-Other Higgs simulation & Prediction of the resonant background \\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-Three kinds of independence are involved, and they should not be mixed up. The classifier is trained on events that are used for nothing else, which makes its measured performance honest. The data in the signal region were hidden while the analysis was designed, which protects the observed result. However, the sidebands and the evaluation half of the \ttH\ simulation were used both to choose the selection
-and to predict how well it performs. The \emph{expected} sensitivity can therefore be somewhat too optimistic, and we measure by how much in Sec.~\ref{sec:categories}.
-
-\subsection{Computational framework}
-
-The measurement is carried out in a single Python notebook, which is available with all its numerical results in Ref.~\cite{Repository}. The collision files are in the \textsc{ROOT} format of particle physics, in which every event holds a different number of photons, jets, and leptons. We read them with \textsc{uproot} into \textsc{awkward} arrays, which are designed for such lists of varying length, sort
-the particles by \pT, and apply all selections to whole arrays at once. We had to convert the photon energies to double precision, since in Eq.~(\ref{eq:mass}) two nearly equal numbers are subtracted when the opening angle is small, and single precision produced differences of up to 0.2\GeV\ between two ways of calculating the same mass. After the conversion, Eq.~(\ref{eq:mass}) and the explicit sum of the four-vectors agree to 3 parts in
-$10^5$. Classifiers were trained with \textsc{XGBoost}~\cite{XGBoost} and cross-checked with \textsc{scikit-learn}~\cite{sklearn}. All fits use \textsc{iminuit}~\cite{iminuit}, a Python interface to the \textsc{Minuit} minimizer~\cite{Minuit}.
-
-\subsection{Procedure}
-\label{sec:procedure}
-
-We carried out the experiment in the following order. First, we normalized the simulated samples and selected events with two photons. We then defined two regions based on the decay products of top quarks and chose the $b$-tagging requirement. In these regions we trained the classifiers, validated them, and divided the events into categories. For each category we built models of the signal, the other Higgs processes, and the continuum, and
-evaluated the systematic uncertainties. Next, we constructed the likelihood, determined the expected result, and tested the fit with 500 pseudo-experiments. All of this was done without looking at the mass spectrum between 120 and 130\GeV. At this point we committed the complete analysis to a public repository~\cite{Repository}. Only then did we open the signal region, once, and fit the data.
-
-One qualification is necessary. When we compared two isolation requirements, we used total event counts over the full mass range, which include the blinded interval. These totals do not reveal whether there is a peak, but it is more accurate to say that the mass \emph{spectrum} was blinded than that no information from this region was used.
-
-After the unblinding we carried out an extensive set of checks. They are described in Sec.~\ref{sec:checks} and labeled as such wherever they are mentioned. None of them was used to change the selection, the categories, or the nominal result.
-
-%=====================================================================
-\section{Results: Data Analysis}
-\label{sec:results}
-%=====================================================================
-
-\subsection{Reconstructing Higgs candidates from two photons}
-\label{sec:photons}
-
-Our first task is to find out whether we can reconstruct a Higgs boson from the released photons at all, whether our simulated samples are normalized correctly, and how far a selection based on photons alone would get us.
-
-We take the two photons with the highest \pT\ in each event as the Higgs candidate and require the following. Both photons must lie within $|\eta|<2.37$, where the first calorimeter layer is finely segmented, but outside of $1.37<|\eta|<1.52$, where the barrel and the endcap of the calorimeter meet and the energy measurement is poor.
-Their mass must be between 105 and 160\GeV. This leaves sidebands on both sides of 125\GeV\ that are wide enough to determine the continuum. The harder photon must satisfy $\pT/\myy>0.35$ and the softer one $\pT/\myy>0.25$. These requirements remove photon pairs from soft radiation, which tend to be asymmetric and close to the beam. We cut on the ratio and not on \pT\ itself because
-a fixed threshold would remove low masses preferentially and leave a kink in the very spectrum that we want to fit. Finally, the shape of both showers must pass the tight identification, and both photons must be isolated, i.e.\ there must be little other energy around them. A photon from a Higgs boson stands alone, while a neutral pion that imitates a photon usually comes with the rest of
-its jet. All these values, except for the isolation, are those of the ATLAS analysis~\cite[Sec.~5]{ATLAS36}.
-
-The isolation deserves a closer look, because the released files offer two versions, loose and tight. One might expect the tighter one to be better. We compared them by the signal and the data that they retain. Loose isolation keeps 13.7 expected \ttH\ events and tight isolation 9.7, a difference of 41\%, whereas the number of data events, which are almost entirely background, differs by only 37\%. In terms of $S/\sqrt{B}$
-this is an advantage of 20\% for the loose version. For gluon fusion the two versions differ by just 20\%. The reason is that a \ttH\ event is crowded. With up to six jets in the detector, some energy almost always leaks into the cone around a perfectly genuine photon, so a tight requirement punishes exactly the events we are looking for. By comparing the flags with the stored isolation variables we could identify their
-definitions. The tight flag is reproduced for 99.999\% of the photons by a calorimeter isolation energy below $0.022\,\pT+2.45\GeV$ within $\Delta R=0.4$ and a track isolation below 5\% of \pT. The loose flag has the same track requirement, which agrees with that of the published analysis~\cite[Sec.~5.1]{ATLAS36}. Its calorimeter part uses a variable that is not released, so we cannot confirm it. The documentation
-also does not say for which isolation the photon scale factor was derived.
-
-The trigger is the second point at which we had to deviate. ATLAS recorded these events with a trigger that requires two photons above 35 and 25\GeV\ and is more than 99\% efficient for events that pass the full selection~\cite[Sec.~3]{ATLAS36}. The released files only contain the decision of the \emph{single}-photon triggers, which become efficient above about 140\GeV\ (Fig.~\ref{fig:trigger} in Appendix~\ref{app:figures}).
-Requiring them would discard most of the signal. Since our cuts imply $\pT>36.8$ and 26.3\GeV\ for any pair above 105\GeV, all selected photons are above the thresholds of the diphoton trigger. We therefore apply no trigger requirement and assume an uncertainty of 1\%. This is an assumption and not a measurement of the trigger efficiency.
-
-\begin{figure*}[tb]
-\includegraphics[width=0.92\textwidth]{part1_mc_myy_by_process.png}
-\caption{\label{fig:mcpeak}Simulated diphoton mass after the photon selection. Left: expected number of events per GeV for each Higgs production mode, stacked, on a logarithmic scale. Right: \ttH\ alone, with the Gaussian fitted between 115 and 135\GeV.}
-\end{figure*}
-
-Figure~\ref{fig:mcpeak} shows the result for simulated Higgs bosons. The left panel contains the expected number of events per GeV for each production mode, stacked on top of each other on a logarithmic scale. All modes peak at the same mass, as they must. Gluon fusion towers over the others, and \ttH, at the bottom, is about a hundred times smaller. The right panel shows \ttH\ alone.
-A Gaussian describes the peak well, with a mean of $125.15\pm0.01\GeV$ and a width of $1.54\pm0.01\GeV$. The Higgs boson itself has a natural width of about 4\,MeV, so what we see is entirely the resolution of the detector, 1.2\% in mass. The points lie above the curve on the left side below about 121\GeV. Some photons convert to an electron and a positron in the tracker, which then lose energy by bremsstrahlung before they reach the
-calorimeter, and the reconstructed mass comes out too low. A Gaussian cannot describe this tail, a point that we take up again in Sec.~\ref{sec:models}.
-
-\begin{figure}[tb]
-\includegraphics[width=\columnwidth]{part1_data_myy_blinded.png}
-\caption{\label{fig:inclusive}Diphoton mass of the data after the photon selection (points) with an exponential fitted to the sidebands (line). The grey band was blinded. The small filled areas show the simulated Higgs signal added to the fit. The lower panel shows the difference between data and fit divided by the statistical uncertainty.}
-\end{figure}
-
-Of the 41.6 \ttH\ events that were produced, 13.7 pass the selection, which is an efficiency of 33.0\%. For gluon fusion it is 33.1\%. The near equality tells us that the photon selection does not care how the Higgs boson was made. ATLAS obtains 39.1\% for \ttH\ with the same kinematic requirements~\cite[Table~5]{ATLAS36}. We could not trace the difference to a single cause. It must lie in the reconstruction and the identification flags of the
-released data, which are not those of the 2018 publication. There is a way to test whether the overall normalization is nevertheless consistent. The simulation of photon pairs without a Higgs boson predicts 246\,600 events, and the 312\,029 selected data events multiplied by the published fraction of genuine photon pairs, 78.7\%~\cite[Sec.~6.2]{ATLAS36}, give 245\,600. The agreement within 0.4\% is certainly better than the accuracy of either number, but it
-excludes a gross mistake.
-
-Figure~\ref{fig:inclusive} shows the mass spectrum of the data. It falls smoothly from about 12\,000 events per GeV at 105\GeV\ to 2\,300 at 160\GeV. The filled areas in the blinded region indicate where the Standard Model Higgs bosons would appear. They are barely visible, and most of the visible part is gluon fusion. The line is an exponential fitted to the sidebands. The lower panel reveals that it does not quite work: the differences between data and
-fit are positive at both ends and negative in between, with $\chi^2/\mathrm{ndf}=154.7/43$. With 250\,000 events the statistical precision is so high that a single exponential is too rigid. Adding a quadratic term to the exponent gives 36.9/42, and the predictions of the two functions under the peak differ by 2.7\%, or about 1\,750 events. That is more than a hundred times the \ttH\ signal. We will have to check in Sec.~\ref{sec:models} whether the exponential is adequate for
-the much smaller final samples.
-
-How far does the photon selection get us? In the window $122.1<\myy<128.2\GeV$, which extends two standard deviations to either side of the peak and which we use for all estimates of this kind, we expect $S=\val{step.pho.s}$ signal events, $R=\val{step.pho.h}$ from other Higgs processes, and $B=\val{step.pho.b}$ from the continuum. Equation~(\ref{eq:dmu}) gives $\delta\mu=\val{step.pho.dmu}$. The statistical fluctuation of the background alone, about 200 events, is
-sixteen times larger than the signal. Better photon requirements cannot help, since a photon pair from gluon fusion looks just like one from \ttH. This means that we have to look at what else is in the event.
-
-\subsection{Using the decay products of the top quarks}
-\label{sec:top}
-
-\begin{figure*}[tb]
-\includegraphics[width=0.97\textwidth]{part2_top_observables.png}
-\caption{\label{fig:observables}Distributions after the photon selection, each normalized to unit area: numbers of jets and of $b$-tagged jets (here at the 77\% working point), the highest $b$-tagging quantile in the event, the number of leptons, the missing transverse momentum, and the scalar sum of the jet transverse momenta. Lines: simulated Higgs processes. Points: data in the mass sidebands, i.e.\ the continuum. All vertical axes are logarithmic.}
-\end{figure*}
-
-Figure~\ref{fig:observables} compares \ttH\ with the other processes in six observables that should reflect the presence of top quarks. Every curve is normalized to the same area, so only the shapes matter. Gluon fusion, vector-boson fusion, and the data sidebands, which represent the continuum, behave alike. About 60\% of these events contain no jet at all, and each additional jet is less likely than the previous one by a factor of about 2.5 to 5. The reason is that nothing in these processes \emph{requires} a jet.
-Jets appear only when an incoming parton radiates an additional gluon, and every radiation is suppressed by the strong coupling. In \ttH\ events the jets are decay products of the top quarks, so they are there from the start, and the distribution peaks at about three. The same argument explains the number of $b$-tagged jets, where more than 95\% of the continuum has none, and the sum of the jet momenta, which extends much further for \ttH\ because
-the mass of two top quarks is converted into the momenta of their decay products. Leptons occur in about 30\% of the \ttH\ events. Among the other Higgs processes only $WH$ and $ZH$ have them in comparable numbers, from the decay of the vector boson, and the same is true for large \MET.
-
-These distributions are shaped by the normalized differential cross sections of the processes, $(1/\sigma)\,d\sigma/dx$, but they are not measurements of them. As Eq.~(\ref{eq:differential}) shows, they also contain the efficiency, and in addition the resolution of the detector, and we have not corrected for either. For our purpose this does not matter, since data and simulation are compared at the same level.
-
-We define two regions that exclude each other. The \emph{hadronic} region contains events without leptons, with at least three jets, of which at least one is $b$-tagged. The \emph{leptonic} region contains events with at least one electron or muon, at least one jet, and at least one $b$-tagged jet. Jets must have $\pT>25\GeV$ and $|\eta|<2.5$, the range of the tracker. Leptons must have $\pT>10\GeV$, medium identification, and loose isolation.
-
-Why do we ask for only three jets if six are expected, and for only one $b$-tag if there are two bottom quarks? Because the signal is so small. Every additional requirement multiplies another inefficiency, and the ideal signature survives the detector only rarely. The leptonic region can be looser still. A genuine isolated lepton is already so unusual in the continuum that it removes 99.8\% of it. The hadronic definition is that of the published analysis, which
-uses a jet threshold of 30\GeV\ there~\cite[Table~4]{ATLAS36}; later analyses lowered it to 25\GeV~\cite{ATLAS80,ATLASCP}. In the leptonic region ATLAS originally required two jets and later only one, which must be $b$-tagged~\cite{ATLAS80}.
-
-One background of the leptonic region needs special treatment. When a $Z$ boson decays to an electron and a positron and one of them is mistaken for a photon, the event has a lepton, and the mass of the electron and the false photon is close to that of the $Z$ boson. We reject events in which any electron--photon pair is within 5\GeV\ of $m_Z=91.19\GeV$. This removes 26\% of the sideband data for 7\% of the signal. ATLAS uses a similar requirement, 84--94\GeV, in its category for $WH$
-production~\cite[Sec.~8.1.2]{ATLAS36}, and rejects lepton pairs from $Z$ decays in its \ttH\ category. Applying it here is our adaptation.
-
-\begin{figure*}[tb]
-\includegraphics[width=0.78\textwidth]{part2_btag_working_points.png}
-\caption{\label{fig:wp}Expected uncertainty $\delta\mu$ (left, lower is better) and expected significance (right) for the four released $b$-tagging working points, labeled by their nominal efficiency for $b$ jets. Signal and other Higgs processes are from simulation, the continuum is from fits to the data sidebands.}
-\end{figure*}
-
-The $b$-tagging algorithm provides a score, and we can decide how strict to be. The released data define four working points with nominal efficiencies of 85\%, 77\%, 70\%, and 60\% for genuine $b$ jets. A stricter one rejects more ordinary jets but also loses more $b$ jets. Figure~\ref{fig:wp} shows the expected uncertainty for each of them. In the hadronic region $\delta\mu$ falls continuously from 3.26 to 2.44 as the requirement becomes stricter, since there is still plenty of
-background to remove. In the leptonic region it has a minimum at 70\%. Here the lepton has already removed most of the background, so losing signal soon hurts more than it helps. Combining both regions, $1/\delta\mu^2=\sum_r1/\delta\mu_r^2$, gives 1.059, 1.013, 0.958, and 0.993. We chose 70\%. The minimum is shallow, so it is fair to ask whether the choice is just a fluctuation. When we resampled the events 1\,000 times, 70\% won in $\val{wp.chosen}\%$ of the cases. ATLAS used the same efficiency for
-this data set~\cite[Sec.~5.3]{ATLAS36}.
-
-\begin{figure}[tb]
-\includegraphics[width=\columnwidth]{part2_higgs_composition.png}
-\caption{\label{fig:composition}Simulated composition of the Higgs events in the mass window by production mode, before and after the top-quark selection.}
-\end{figure}
-
-The effect of the selection is dramatic. Of the 248\,300 sideband events, 669 remain in the hadronic region and 23 in the leptonic region, which is 0.3\%. Gluon fusion is reduced from 1\,319 to 2.5 expected events. Of the \ttH\ signal, 51\% is kept (Tables~\ref{tab:cutflowhad} and \ref{tab:cutflowlep} in Appendix~\ref{app:cutflow} give every step). Figure~\ref{fig:composition} shows what this does to the Higgs peak. Before the selection 1\% of the Higgs events in the mass window come from \ttH.
-Afterwards it is 56\% in the hadronic and 95\% in the leptonic region. The remaining gluon-fusion events in the hadronic region are those in which a radiated gluon split into two bottom quarks, or in which an ordinary jet was tagged by mistake.
-
-We should be careful not to read these numbers as the purity of the sample. They refer to Higgs events only. If the continuum is included, \ttH\ makes up 3.7\% of all expected events in the window in the hadronic region and 39\% in the leptonic region.
-
-The expected uncertainty drops from $\val{step.pho.dmu}$ to $\val{step.top.dmu}$, a factor of 16.5. This is by far the largest improvement in the whole analysis, and it does not come from any algorithm. It comes from the fact that a top quark cannot decay without leaving a $b$ jet and either a lepton or more jets, while an ordinary pair of photons has no reason to be accompanied by any of them. The two regions contribute in different ways. The leptonic region is small but clean, whereas
-the hadronic region still holds 103 continuum events for 4 signal events. This is where the next step has to start.
-
-\subsection{Exploiting correlations with a boosted decision tree}
-\label{sec:bdt}
-
-The selection so far treats each observable separately, and an event either passes or fails. But a \ttH\ event that has only three jets may make up for it with very hard photons, and an event that passes all cuts barely may still look suspicious as a whole. To use such combinations we train a classifier.
-
-A decision tree asks a sequence of yes-or-no questions about an event and ends in a leaf that contains mostly signal or mostly background. A single shallow tree is a weak classifier. In a boosted decision tree (BDT), many trees are added one after another, each of them trained to correct the mistakes of the previous ones. The sum is turned into a score between 0 and 1. We have to be careful about what this score means. An event with a score of 0.9
-resembles simulated \ttH\ events in its kinematics. It is \emph{not} a \ttH\ event with a probability of 90\%, because the proportions of signal and background in the training sample are our choice (roughly equal in the hadronic region), while in the data the background is far more abundant. The BDT enriches the signal. It cannot identify individual \ttH\ events.
-
-As signal we use simulated \ttH\ events. For the background we use data in which at least one photon fails the identification or the isolation, as ATLAS does~\cite[Sec.~8.1.1]{ATLAS36}. These events contain the jets misidentified as photons that our simulation lacks, there are many of them, and they cannot enter the measurement. We train one BDT for each region. The hadronic one uses 21 variables: $\pT/\myy$ and $\eta$ of both photons, $\pT/\myy$ of the photon pair, the number
-of jets and $b$ jets, the scalar sum of the jet momenta, \MET, and the \pT, $\eta$, and $b$-tagging score of the four leading jets. The leptonic one adds three lepton variables. Reference~\cite{ATLAS36} used five variables describing only the jets. The use of photons, individual jets, and \MET\ follows the later ATLAS analysis, which attributes to it a 30\% gain in sensitivity~\cite[Sec.~2]{ATLAS80}.
-
-The diphoton mass itself is not among the variables, and for good reason. All simulated signal events have a mass near 125\GeV. A BDT that knew the mass would simply prefer events near 125\GeV, and after a cut on its score even pure background would form a peak there. For the same reason the photon momenta are divided by \myy.
-
-We used 200 trees with at most three levels, a learning rate of 0.08, and a minimum leaf size corresponding to about 30 events. These settings come from an exercise in our course and were not tuned. Shallow trees and a small learning rate make it harder for the BDT to memorize individual events. Half of the events were used for training. The other half was set aside for the evaluation, and all signal yields in this report are calculated from it.
-
-\begin{figure*}[tb]
-\includegraphics[width=0.97\textwidth]{part3_bdt_diagnostics_hadronic.png}\\[4pt]
-\includegraphics[width=0.97\textwidth]{part3_bdt_diagnostics_leptonic.png}
-\caption{\label{fig:bdt}Validation of the hadronic (top) and leptonic (bottom) BDT. Left: score distributions of simulated \ttH\ (red) and control-region data (blue) for the training half (filled) and the evaluation half (points). Middle: signal efficiency against background acceptance (ROC curve) for two implementations; the diagonal corresponds to random guessing. Right: area under the ROC curve as a function of the number of trees.}
-\end{figure*}
-
-Figure~\ref{fig:bdt} shows how well this worked. The left panels contain the score distributions, the middle panels the ROC curves, which show the fraction of signal kept against the fraction of background kept as the threshold is varied, and the right panels the area under the ROC curve (AUC) as trees are added. An AUC of 0.5 would be random guessing and 1 perfect separation.
-
-In the hadronic region the AUC is 0.888 for the evaluation events and 0.913 for the training events. The points in the left panel follow the filled histograms closely, and the AUC of the evaluation half is still rising slowly at 200 trees. The difference between the halves is small, but given the large samples it is statistically significant (Kolmogorov--Smirnov $p$-values of 0.002 and 0.015), so we do not claim that there is no overtraining. What matters is that it cannot bias the
-result, because we never use training events for predictions. An independent implementation with the same settings gives an AUC of 0.888 as well.
-
-The leptonic BDT tells a different story. On the training events its ROC curve is almost perfect, with an AUC of 0.994. On the evaluation events it reaches only 0.781. The right panel shows what happened: the evaluation curve peaks after about ten trees and then \emph{decreases}, while the training curve keeps climbing. From this point on the BDT learns the individual events by heart and not the features they have in common. The cause is the size of the sample. Only 158 background events
-are available for training, fewer than the number of trees.
-
-There is a second and more fundamental problem, which would remain even with a larger sample. The sidebands of the real leptonic sample do not look like the control region on which the BDT was trained. They tend toward high, signal-like scores ($p=0.002$, Fig.~\ref{fig:sculpt}). This makes sense if the real background consists mainly of top-quark pairs with two genuine photons, which is the dominant background in the leptonic categories of the ATLAS analysis~\cite[Sec.~10.2.1]{Dickinson}. Such events have the same leptons
-and $b$ jets as the signal, and they are not in our training sample because their photons are real. We would have trained the BDT to reject the wrong background. Before the training we had agreed to use the leptonic BDT only if its AUC gap was at most 0.02, both $p$-values were above 0.05, and $\delta\mu$ improved by at least 5\%. It fails the first two conditions by a wide margin. The gain of 7.6\% that a cut on its score appears to bring is a single step in a scan that rests on 14 to 23 sideband events, so we do not trust it. We kept the simple selection of Sec.~\ref{sec:top}. ATLAS solved the problem of the leptonic background by training on events without any $b$-tagged jet~\cite[Sec.~2]{ATLAS80}; our control sample was stored with a
-$b$-jet requirement and does not allow this. We consider this a useful result. A more complicated method is not an improvement if the data available to train it do not represent the problem.
-
-\begin{figure*}[tb]
-\includegraphics[width=0.92\textwidth]{part3_feature_importance.png}
-\caption{\label{fig:importance}Contribution of each input variable to the separation achieved by the hadronic (left) and leptonic (right) BDT, given as its share of the total reduction of the training loss.}
-\end{figure*}
-
-We had not set such a rule for the hadronic BDT. If we apply the same conditions to it, it narrowly misses the first two as well, with an AUC gap of 0.025 and the $p$-values given above. We kept it nevertheless, which was a judgment made after seeing the diagnostics. The violation is small, the score distributions of the two halves have the same shape, and the gain, measured on events that the BDT has never seen, is ten times larger than the 5\% we had required of the leptonic one.
-
-It is instructive to see what the hadronic BDT has learned (Fig.~\ref{fig:importance}). The most important variable is $\pT/\myy$ of the softer photon, followed by the \pT\ of the third jet, of the photon pair, and of the fourth jet. The photons of \ttH\ events are harder, because the Higgs boson recoils against two heavy top quarks, while the photons of the continuum are often soft and asymmetric. The third and fourth jets in \ttH\ come from $W$ decays and carry tens of \GeV, whereas in the background they are radiated gluons, which are mostly soft.
-The $b$-tagging variables contribute little. This may be surprising, but every event in both training samples already contains a $b$-tagged jet, so most of this information has been used up by the selection.
-
-The correlation between the score and \myy\ is $-0.02$ in the control region and $-0.05$ in the sidebands, and the mass spectra of events with low and high scores have the same shape (Fig.~\ref{fig:sculpt}). This does not rule out subtle distortions in the most signal-like region, which is why we test the background model there explicitly in Sec.~\ref{sec:models}.
-
-If we simply require a minimum score, the best threshold is 0.76. It lowers the expected hadronic uncertainty from 2.60 to 1.24 (Fig.~\ref{fig:threshold}), and together with the leptonic region we arrive at $\delta\mu=\val{step.bdt.dmu}$. The improvement over the cuts is 17\%. It is welcome, but it also puts machine learning into perspective: the BDT refines a selection whose main work was done by the top quarks.
-
-\subsection{Sorting events into categories}
-\label{sec:categories}
-
-A threshold of 0.76 throws away half of the hadronic signal. It seems that nothing can be done about it, since a lower threshold lets in so much background that $\delta\mu$ gets worse. This is true only as long as we treat all accepted events alike. If we keep the events with lower scores but analyze them \emph{separately}, they cannot dilute the pure sample.
-
-To see why this always helps, recall that for small signals the squared significance of one category is $S_c^2/B_c$, and that the squares of independent measurements add up. The Cauchy--Schwarz inequality then states
-\begin{equation}
-\frac{\left(\sum_cS_c\right)^2}{\sum_cB_c}\;\le\;\sum_c\frac{S_c^2}{B_c} .
+\frac{\left(\sum_cS_c\right)^2}{\sum_cB_c}\;\le\;\sum_c\frac{S_c^2}{B_c} ,
 \label{eq:cs}
 \end{equation}
-The left side is the result of merging all categories and the right side that of keeping them apart. They are equal only if all categories have the same ratio of signal to background, in which case the sorting contains no information. The limit to this strategy is set by statistics. Each category has to determine its own continuum, so a category with too few sideband events cannot be analyzed.
+where the left side corresponds to merging all categories. Splitting helps whenever the categories differ in their ratio of signal to background. The limit is set by statistics, because each category has to determine its own continuum. We searched all possible boundaries in the score and required at least ten sideband events per category and a gain in $\delta\mu$ of at least 5\% for each additional one.
 
-We divided the range of the hadronic score into 50 bins and calculated the expected $\delta\mu$ for every possible choice of boundaries with one to four categories. Two rules were fixed beforehand. Every category must contain at least ten sideband events, and an additional category must improve $\delta\mu$ by at least 5\%. ATLAS proceeds in much the same way, with an exhaustive search and a requirement that also corresponds to about ten events~\cite[Sec.~9.2.1]{Dickinson}. The 5\% rule
-is our own and simply keeps us from adding complexity for nothing. The best single category gives 1.244. Two categories, with boundaries at 0.36 and 0.76, give 1.174, an improvement of 5.6\%. A third one gains 1.6\% and a fourth 0.8\%, so we stopped at two. For the leptonic region we tested simple divisions by the number of jets, $b$ jets, and leptons. Two of them leave fewer than ten sideband events in one part, and the third improves $\delta\mu$ by only 1.3\%.
-
-\begin{figure}[tb]
-\includegraphics[width=\columnwidth]{part4_hadronic_categories.png}
-\caption{\label{fig:categories}Normalized distribution of the hadronic BDT score for simulated \ttH\ and gluon-fusion events and for data in the mass sidebands. The dashed lines are the category boundaries; events in the grey area are not used.}
-\end{figure}
-
-Figure~\ref{fig:categories} shows the result. The \ttH\ distribution (red) rises toward 1, and the sidebands (points) fall by more than a factor of ten over the same range. We call the region above 0.76 \emph{Hadronic~2}, the region from 0.36 to 0.76 \emph{Hadronic~1}, and the third category \emph{Leptonic}. Below 0.36 the background outweighs the signal so strongly that the events are not worth keeping. The gluon-fusion curve is jagged because only a small number of simulated events survive the top selection. This limited sample size
-enters as an uncertainty below.
-
-Table~\ref{tab:categories} lists the event numbers. The three categories are very different. In Hadronic~2 we expect 2.1 signal events on a background of 4.7, and in Leptonic 2.4 on 3.7. Hadronic~1 contains 1.4 signal events among 24 background events. Merging everything into one sample would give $\delta\mu=1.04$, which is worse than before. Keeping the categories separate gives $\val{step.cat.dmu}$, so Hadronic~1 does contribute information in spite of its low purity. The gain over the single threshold is only 2\%, because the
-most sensitive category, Leptonic, is too small to be divided further. With more data this step would pay off more. ATLAS used five \ttH\ categories with the same luminosity~\cite{ATLAS36} and seven with 79.8\ifb~\cite{ATLAS80}.
-
-\begin{table}[tb]
-\caption{\label{tab:categories}Expected (simulation and sideband fit), observed (data), and fitted event numbers in the three categories. ``Full'' is 105--160\GeV, ``window'' is 122.1--128.2\GeV. The Gaussian core is the part of the \ttH\ yield that the signal model describes and that \muttH\ multiplies. Fitted numbers are statistical estimates for the whole sample and do not identify individual \ttH\ events.}
-\begin{ruledtabular}
-\begin{tabular}{lcccc}
- & Had.~2 & Had.~1 & Lept. & Sum \\\hline
-\multicolumn{5}{l}{\emph{Expected for the Standard Model}}\\
-\ttH, full & \val{ev.smc.h2} & \val{ev.smc.h1} & \val{ev.smc.lep} & \val{ev.smc.sum}\\
-\ttH, Gaussian core & \val{ev.score.h2} & \val{ev.score.h1} & \val{ev.score.lep} & \val{ev.score.sum}\\
-\ttH, window & \val{ev.swin.h2} & \val{ev.swin.h1} & \val{ev.swin.lep} & \val{ev.swin.sum}\\
-Other Higgs, window & \val{ev.hwin.h2} & \val{ev.hwin.h1} & \val{ev.hwin.lep} & \val{ev.hwin.sum}\\
-Continuum, window & \val{ev.bwin.h2} & \val{ev.bwin.h1} & \val{ev.bwin.lep} & \val{ev.bwin.sum}\\
-\multicolumn{5}{l}{\emph{Observed}}\\
-Sidebands & \val{cat.h2.side} & \val{cat.h1.side} & \val{cat.lep.side} & 193\\
-Full & \val{ev.nfull.h2} & \val{ev.nfull.h1} & \val{ev.nfull.lep} & \val{ev.nfull.sum}\\
-Window & \val{ev.nwin.h2} & \val{ev.nwin.h1} & \val{ev.nwin.lep} & \val{ev.nwin.sum}\\
-\multicolumn{5}{l}{\emph{Fitted} (Sec.~\ref{sec:fit})}\\
-\ttH, Gaussian core & \val{ev.sfit.h2} & \val{ev.sfit.h1} & \val{ev.sfit.lep} & \val{ev.sfit.sum}\\
-Continuum, full & \val{ev.bfit.h2} & \val{ev.bfit.h1} & \val{ev.bfit.lep} & \val{ev.bfit.sum}\\\hline
-Efficiency, core [\%] & \val{cat.h2.eff} & \val{cat.h1.eff} & \val{cat.lep.eff} & 14.78\\
-Peak width $\sigma_m$ [GeV] & \val{cat.h2.sigma} & \val{cat.h1.sigma} & \val{cat.lep.sigma} & \\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-We still owe an answer to the concern raised in Sec.~\ref{sec:populations}. The boundaries were chosen on the same events that we use to predict the sensitivity, and the search will have taken advantage of favorable fluctuations. After the unblinding we quantified this by repeating the complete chain 40 times with a new random division of the events each time, as in the ATLAS analysis~\cite[Sec.~9.2.1]{Dickinson}: 60\% of the \ttH\ events to train a new BDT, 20\% to choose the boundaries, and 20\% to evaluate the result. On the events used for the
-choice we find an average $\delta\mu$ of $\val{nest.opt}$, and on the independent events $\val{nest.test}$. Our expected sensitivity is thus too optimistic by about 0.02, or 2.5\%. The gain from the BDT and the categories compared with 0.96 is real. The \emph{observed} result is not affected, since the data in the signal region played no role in the optimization.
-
-\subsection{Modeling the signal and the backgrounds}
+\subsection{Signal and background models}
 \label{sec:models}
 
-Before looking at the signal region we need a quantitative prediction for every component in each category: how many events, and with what distribution in \myy.
+The Higgs peak is much narrower than our resolution, so its shape is given by how well the detector measures photons. We describe it by a Gaussian fitted to simulated \ttH\ events in each category, with widths between 1.43 and 1.67\GeV. It contains 97\% of the events. The remaining 3\% lie in a tail toward low masses, caused by photons that lose energy before they reach the calorimeter. The resonant background has the same shape, and its size is taken from simulation.
 
-\subsubsection{The Higgs peak}
+We do not trust a simulation to predict the continuum, whose composition after our selection is unknown. Since it is smooth, we fit an exponential, $f_c\propto e^{-a_c\myy}$, with a free normalization $N_c$ and slope $a_c$ in each category $c$. A single exponential fails for the 250\,000 events after the photon selection, but in our categories with 23 to 144 sideband events an additional quadratic term in the exponent brings no significant improvement.
 
-\begin{figure*}[tb]
-\includegraphics[width=0.97\textwidth]{part5_signal_model.png}
-\caption{\label{fig:signal}Simulated diphoton mass of \ttH\ events (evaluation half) in the three categories, with the fitted Gaussians. The logarithmic scale emphasizes the tails.}
-\end{figure*}
+A wrong shape could still create or hide a peak. To test this we fitted signal plus exponential to a smooth template obtained from the data with failed photons, which contain no visible Higgs signal. Any fitted signal is called \emph{spurious} and is assigned as an uncertainty. It is small in two categories. In the third, Hadronic~1, it amounts to $-1.21$ events or 81\% of the expected signal, which exceeds the limit used by ATLAS~\cite{ATLAS36} unless the statistical uncertainty of the template is allowed for~\cite{Dickinson}. We kept this category with the full uncertainty; removing it does not change the result (Sec.~\ref{sec:checks}).
 
-Since the Higgs boson is much narrower than our resolution, the shape of the peak is determined by how well the detector measures photons. Two contributions enter through Eq.~(\ref{eq:mass}), the energies and the opening angle. Many small and independent effects add up, such as the statistical fluctuations of the shower, noise, and variations between calorimeter cells, and the result is close to a Gaussian. Figure~\ref{fig:signal} shows the simulated peaks in the three categories with
-Gaussians fitted to them. The widths are 1.43, 1.67, and 1.54\GeV. Hadronic~2 has the narrowest peak. This is plausible, because the BDT favors energetic photons, and the relative energy resolution of a calorimeter improves with energy. ATLAS finds the same trend, with widths falling from 1.55 to 1.29\GeV\ from its least to its most signal-like hadronic category~\cite[Table~10.2]{Dickinson}.
-
-The logarithmic scale also shows where the Gaussian fails. Below 121\GeV\ the points lie well above the curve, owing to the energy losses discussed in Sec.~\ref{sec:photons}. ATLAS describes these tails with a double-sided Crystal Ball function, a Gaussian core with power laws attached on both sides~\cite[Sec.~6.1]{ATLAS36}. We kept the Gaussian, which has two parameters instead of six, because it contains 97\% of the events, and the remaining 3\% amount to 0.2 expected events spread over many
-bins. To be consistent, we let \muttH\ multiply only the Gaussian part and define the efficiency in the same way, so that $\muttH=1$ still corresponds to the Standard Model. When we repeat the final fit with the complete simulated shape, \muttH\ changes by 0.05 (Sec.~\ref{sec:checks}).
-
-\subsubsection{Other Higgs bosons}
-
-The resonant background is taken from simulation, with the same peak shape. Its size is 0.6 events in Hadronic~2, 1.0 in Hadronic~1, and 0.1 in Leptonic. Two things limit how well we know it. One is the size of the samples. Only 23 and 41 simulated gluon-fusion events end up in the two hadronic categories, which gives statistical uncertainties of 21\% and 16\%. No simulated VBF event passes the leptonic selection. This does not mean that the true contribution is zero, but even the statistical
-upper limit of 0.008 events would change \muttH\ by only 0.001. The other limitation is more serious. A gluon-fusion event enters our sample only if it contains an additional $b$ jet, and simulations are known to describe the radiation of heavy quarks poorly. We therefore assign an uncertainty of 100\% to gluon fusion, VBF, and $WH$, following ATLAS, which does the same and includes $ZH$~\cite[Sec.~7.3]{ATLAS36}. We left out $ZH$, since the $Z$ boson itself decays to bottom quarks.
-
-\subsubsection{The continuum}
-
-We do not trust a simulation to predict the continuum. It consists of genuine photon pairs, misidentified jets, and top-quark pairs with photons, in proportions that we do not know for our selection, and a relative error of 10\% would be as large as a good part of the signal. But we do not have to predict it. The continuum is smooth, so the sidebands tell us how large it is, and a simple function takes us across the gap. We use an exponential,
-\begin{equation}
-f_c(\myy)=N_c\,\frac{e^{-a_c\myy}}{\int_{105\,\mathrm{GeV}}^{160\,\mathrm{GeV}}e^{-a_cm}\,dm},
-\label{eq:exponential}
-\end{equation}
-with a normalization $N_c$ and a slope $a_c$ for each category $c$. It is always positive, always falls, and has only one shape parameter. The last point matters most when only 23 or 26 sideband events are available. The fits are shown in Fig.~\ref{fig:continuum}. They predict $4.1\pm0.8$, $22.6\pm1.9$, and $3.6\pm0.8$ continuum events in the mass window for Hadronic~2, Hadronic~1, and Leptonic. In the two pure categories the background under the peak is thus known to 20\%, simply because there are so few events to measure it with.
-
-In Sec.~\ref{sec:photons} the exponential failed. Is it good enough now? If we add a quadratic term to the exponent, the likelihood improves only insignificantly, with $p$-values of $\val{cat.h2.pexp2}$, $\val{cat.h1.pexp2}$, and $\val{cat.lep.pexp2}$~\cite{Wilks}. This does not prove that the true shape is an exponential. It means that with a few dozen events we cannot see the difference. ATLAS also uses exponentials for its hadronic \ttH\ categories, but a power law for the leptonic one~\cite[Table~29]{ATLAS36}.
-
-\begin{figure*}[tb]
-\includegraphics[width=0.97\textwidth]{part5_spurious_signal.png}
-\caption{\label{fig:spurious}Test of the continuum model. Points: photon control region (data), scaled to the expected continuum of each category. Dashed: smooth template fitted to the points. Solid: exponential from the sideband fit. Dotted: the same with the assigned spurious signal added.}
-\end{figure*}
-
-The more important question is whether a wrong shape could create or hide a peak. We test this with a spectrum that certainly contains no Higgs bosons but has a realistic shape, the photon control region, which has 11 to 19 times more events than our categories. Figure~\ref{fig:spurious} shows these events, scaled to the expected continuum, together with a smooth curve fitted to them. If we fit signal plus exponential to this curve, the fitted signal should be zero. Whatever comes out is called the spurious signal.
-In Hadronic~2 and Leptonic it is compatible with zero, and we assign its statistical precision, 0.18 and 0.21 events, as an uncertainty. In Hadronic~1 the curve bends slightly more than an exponential can follow. The line lies above the dashed curve around 125\GeV, the fit compensates with a negative signal, and we obtain $-1.21$ events.
-
-That is a large number, $\val{cat.h1.nsps}\%$ of the signal expected in this category, and it deserves a closer look. ATLAS accepts a function if the largest spurious signal for any mass between 121 and 129\GeV\ is below 10\% of the expected signal \emph{or} below 20\% of the statistical uncertainty of the fitted signal~\cite[Sec.~6.2]{ATLAS36}. Hadronic~2 and Leptonic fulfill both conditions. Hadronic~1 fails both, reaching $\val{cat.h1.nspsig}\%$ of the statistical uncertainty. For categories with few events, where the template
-itself fluctuates, ATLAS first subtracts twice the uncertainty of the template~\cite[Eq.~(6.9)]{Dickinson}. With this allowance Hadronic~1 passes, with 0.23 events. We kept the category and included the full 1.21 events as an uncertainty. Removing Hadronic~1 altogether would change the final result by less than 0.01 (Sec.~\ref{sec:checks}), so nothing hinges on this decision. One caveat remains. The control region consists mostly of misidentified photons, and in the leptonic region we know that it does not represent the real background.
-
-\subsubsection{Systematic uncertainties}
+\subsection{Systematic uncertainties}
 \label{sec:syst}
 
-A systematic uncertainty has two sides that should be kept apart: how far an input might be wrong, and how much this changes the result. If all jet energies are shifted by 3\%, the \ttH\ yield does not change by 3\%. Some jets cross the 25\GeV\ threshold, the BDT score moves, and events migrate from one category to another. We therefore applied such shifts to the simulated events and repeated the selection, the BDT evaluation, and the categorization. The jet energy shift
-changes the yield of Hadronic~2 by 3.3\%, but that of Leptonic, where no jet enters a BDT, by only 0.7\%.
-
-Table~\ref{tab:systmain} summarizes the main sources; the complete list with its justification is in Appendix~\ref{app:syst}. They fall into three groups. Some we evaluated with the released samples. Replacing Pythia8 by Herwig7, two programs that model the radiation and the hadronization of the quarks differently, changes the \ttH\ yield by 4 to 8\%. Some are taken from the literature, such as the luminosity and the theoretical cross sections. The third group consists of assumptions. The released
-files contain no variations of the photon energy scale or resolution, the photon identification, or the jet energy scale, so we had to choose their size ourselves. We oriented ourselves by published values and tended to be generous.
-
 \begin{table}[tb]
-\caption{\label{tab:systmain}Largest uncertainties and their effect on the \ttH\ yield or, where indicated, on the yield of the other Higgs processes, in Hadronic~2\,/\,Hadronic~1\,/\,Leptonic. E: evaluated with released samples, L: literature, A: assumed size. Table~\ref{tab:syst} contains all sources.}
+\caption{\label{tab:syst}Main systematic uncertainties and their effect on the \ttH\ yield (or as indicated) in the categories Hadronic~2, Hadronic~1, and Leptonic (defined in Sec.~\ref{sec:bdt}). The first one enters \muttH\ but not $\sigma_{\ttH}\times\Byy$. E: evaluated with released samples, L: literature, A: assumed. All sources are listed in Ref.~\cite{Repository}.}
 \begin{ruledtabular}
 \begin{tabular}{lll}
 Source & Effect [\%] & \\\hline
-$\sigma_{\ttH}^{\mathrm{SM}}$ (enters \muttH, not $\sigma_{\ttH}$) & 8.3 / 8.3 / 8.3 & L \\
+Cross section $\sigma_{\ttH}^{\mathrm{SM}}$ & 8.3 / 8.3 / 8.3 & L \\
 \ttH\ parton shower & 4.2 / 5.0 / 8.3 & E \\
 $b$-tagging & 4.5 / 5.4 / 4.1 & E \\
-Jet energy scale & 3.3 / 1.4 / 0.7 & A \\
+Jet energy scale (3\%) & 3.3 / 1.4 / 0.7 & A \\
 Luminosity & 3.2 / 3.2 / 3.2 & L \\
 Photon energy resolution & 15\% of peak width & A \\
-Heavy flavor (other Higgs) & 74 / 80 / 34 & A \\
+Other Higgs, heavy flavor & 74 / 80 / 34 of their yield & A \\
 Continuum model & 0.18 / 1.21 / 0.21 events & E \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
 
-In the likelihood each source gets one nuisance parameter. Sources such as the luminosity or the parton shower affect all categories at the same time and therefore share one parameter, which makes their effects fully correlated. The simulation statistics and the continuum model are independent for each category.
+A systematic uncertainty has two sides: how far an input might be wrong, and how much this changes the result. If all jet energies shift by 3\%, some jets cross the threshold of 25\GeV, the BDT score moves, and events migrate between categories. We therefore applied such shifts to the simulated events and repeated the selection. Table~\ref{tab:syst} lists the main sources. The modeling of the signal was tested by exchanging the program that simulates the radiation and hadronization of the quarks (Herwig7 instead of Pythia8). Gluon fusion enters our sample only with an additional $b$ jet, which simulations describe poorly, so we assign 100\% to this part of the resonant background as ATLAS does~\cite{ATLAS36}. The released files contain no variations of the photon energy or the jet energy scale, and we had to assume their size.
 
-\subsection{Extracting the signal strength}
-\label{sec:fit}
+\subsection{Likelihood}
+\label{sec:likelihood}
 
-\subsubsection{The likelihood}
-
-We now have all the ingredients to ask which value of \muttH\ describes the data best. We divide the mass range of each category into 55 bins of 1\GeV, narrower than the resolution, so that the shape of the peak is preserved. In bin $i$ of category $c$ we expect
+We divide the mass range of each category into 55 bins of 1\GeV. In bin $i$ of category $c$ we expect
 \begin{equation}
-\lambda_{ci}=\mu\,s_{ci}(\boldsymbol\theta)+r_{ci}(\boldsymbol\theta)+b_{ci}(N_c,a_c)+\theta_c^{\mathrm{sp}}\,n_c^{\mathrm{sp}}\,g_{ci}
+\lambda_{ci}=\muttH\,s_{ci}(\boldsymbol\theta)+r_{ci}(\boldsymbol\theta)+b_{ci}(N_c,a_c)+\theta_c^{\mathrm{sp}}\,n_c^{\mathrm{sp}}\,g_{ci}
 \label{eq:lambda}
 \end{equation}
-events, where $s$, $r$, and $b$ are the predictions for \ttH, the other Higgs processes, and the continuum, $g_{ci}$ is the fraction of the peak in this bin, and $n_c^{\mathrm{sp}}$ is the spurious signal. The common factor $\mu\equiv\muttH$ connects the categories, because they observe the same physical process. Many of the 165 bins contain no event or just one. A least-squares fit assigns a symmetric uncertainty of $\sqrt n$ to a bin with $n$ events and breaks down when $n=0$. The Poisson distribution,
-Eq.~(\ref{eq:poisson}), has no such problem. An empty bin is valuable information, since it says that the expectation there cannot be large.
-
-The bins are independent, so the probability of the whole data set is the product of 165 Poisson probabilities. We take the negative logarithm, which turns the product into a sum and the maximum into a minimum:
+events, where $s$, $r$, and $b$ are the predictions for \ttH, the other Higgs processes, and the continuum. The last term is the spurious signal $n_c^{\mathrm{sp}}$ with the shape $g_{ci}$ of the peak. All categories share one \muttH, because they observe the same process. Many bins are empty, so a least-squares fit would break down. We use the Poisson probability of the observed counts $n_{ci}$ instead and minimize
 \begin{equation}
--\ln L(\mu,\boldsymbol\theta)=\sum_{c,i}\left[\lambda_{ci}-n_{ci}\ln\lambda_{ci}\right]+\frac12\sum_k\theta_k^2+\mathrm{const}.
+-\ln L=\sum_{c,i}\left[\lambda_{ci}-n_{ci}\ln\lambda_{ci}\right]+\frac12\sum_k\theta_k^2
 \label{eq:nll}
 \end{equation}
-The second sum accounts for what we know about the systematic uncertainties from elsewhere. A nuisance parameter $\theta_k=\pm1$ changes a yield by a factor $(1+\delta_k)^{\pm1}$, i.e.\ by one standard deviation $\delta_k$, and costs half a unit in $-\ln L$. The normalizations and slopes of the continuum have no such constraint. They are determined by the data alone, and their uncertainty becomes part of the result automatically. Altogether the fit has 34 parameters: \muttH, six for the continuum, and 27 nuisance parameters.
+with \textsc{iminuit}~\cite{iminuit}. The nuisance parameters $\theta_k$ describe the systematic uncertainties. A shift of one standard deviation costs half a unit. The continuum parameters have no such constraint and are determined by the data alone. In total there are 34 parameters.
 
-To see how one reads off an uncertainty, consider the case of many events, in which $L$ is a Gaussian in $\mu$ with width $\sigma_\mu$. Then $-\ln L$ is a parabola, $(\mu-\hat\mu)^2/2\sigma_\mu^2$ above its minimum, and it has risen by exactly 0.5 at one standard deviation. We use the same rule in general: for each $\mu$ we minimize over all other parameters, and the interval in which
+For each value of \muttH\ we minimize over all others and compute the increase \DNLL\ above the global minimum. For a Gaussian likelihood this is a parabola that reaches 0.5 at one standard deviation, so $\DNLL\le0.5$ defines the 68.3\% interval~\cite{Wilks}. The significance follows from the hypothesis of no signal,
 \begin{equation}
-\DNLL(\mu)=-\ln L(\mu)+\ln L(\hat\mu)\le0.5
-\label{eq:dnll}
-\end{equation}
-is the 68.3\% confidence interval~\cite{Wilks}. The significance of the signal follows from comparing the best fit with the hypothesis that there is none,
-\begin{equation}
-Z=\sqrt{2\,\DNLL(\mu=0)} .
+Z=\sqrt{2\,\DNLL(\muttH=0)} .
 \label{eq:z}
 \end{equation}
-Both rules are exact only for large samples~\cite{Cowan}. Ours is not large, so we have to test them.
+Both rules are exact only for large samples~\cite{Cowan}, so we tested them with simulated experiments.
 
-\subsubsection{What we expected, and does the method work?}
+%=====================================================================
+\section{Results}
+\label{sec:results}
+%=====================================================================
 
-Before the unblinding we applied the fit to an \emph{Asimov} data set, in which every bin contains exactly the number of events predicted for $\muttH=1$. Such a data set has no fluctuations and shows the typical performance. The result is $\muttH=\val{mu.exp.tot}$ with an expected significance of $\val{z.exp.tot}\sigma$ (Fig.~\ref{fig:expscan}). Without systematic uncertainties it would be $\val{mu.exp.stat}$. The average statistical uncertainty of 0.773 is practically the same as the 0.774 of the counting estimate. This seems disappointing at first, as the fit uses the full shape of
-the peak. But unlike the counting estimate, the fit does not pretend to know the background. It gains from the shape and loses from having to measure the continuum, and here the two happen to cancel.
+\subsection{From two photons to top quarks}
+\label{sec:top}
 
-\begin{figure*}[tb]
-\includegraphics[width=0.92\textwidth]{part9_pseudo_experiments.png}
-\caption{\label{fig:toys}Pseudo-experiments. Left: distribution of the test statistic $q_0=2\,\DNLL(\mu=0)$ in 60\,000 simulated data sets without \ttH, compared with the asymptotic formula (dashed) and the observed value (red). Right: fraction of the 68.3\% and 95\% intervals that contain the true value, as a function of the true \muttH. Dashed lines mark the nominal values.}
-\end{figure*}
+\begin{figure}[tb]
+\includegraphics[width=\columnwidth]{part1_data_myy_blinded.png}
+\caption{\label{fig:inclusive}Diphoton mass of the data after the photon selection (points) with an exponential fitted to the sidebands (line). The grey band was blinded. The small filled areas are the simulated Higgs signal. Lower panel: difference between data and fit in units of the statistical uncertainty.}
+\end{figure}
 
-To test the method we simulated the experiment many times. In each pseudo-experiment we draw a random count for every bin from its Poisson distribution and fit the result like real data. Before the unblinding we did this 500 times for $\muttH=1$. The median of the fitted values was 1.00, and 65\% of the intervals contained the true value. After the unblinding we repeated the study on a much larger scale and included the fluctuations of the auxiliary measurements behind the nuisance parameters (Fig.~\ref{fig:toys}).
-
-The right panel shows how often the intervals contain the true value. For $\muttH=1$ this happens in $\val{cov.1.68}\pm0.6\%$ of 6\,000 cases and for $\muttH=2$ in $\val{cov.2.68}\pm0.6\%$, compared with the nominal 68.3\%. At smaller \muttH\ the intervals are slightly too short, because fewer events mean stronger deviations from the Gaussian limit. The median is unbiased to 0.04 everywhere. We can therefore take the intervals at face value within about two percentage points.
-
-The left panel tests the significance. The histogram shows $q_0=2\,\DNLL(0)$ for 60\,000 data sets generated without any \ttH\ events. It follows the asymptotic formula over about four orders of magnitude. Of these data sets, $\val{toy.n}$ look at least as signal-like as our real data, which we will discuss in a moment. This corresponds to a probability of $\val{toy.p}\pm\val{toy.perr}$, or $\val{toy.z}\sigma$.
-
-We also verified the fit itself, again after the unblinding. Starting from six different values of \muttH, it always ends at the same minimum. All of the 922 fits behind the likelihood scans converged, and the predicted content of every bin remained positive in all of them. The second condition is not trivial, since a negative \muttH\ subtracts events and could lead to a negative, unphysical expectation. A second implementation of the likelihood, written independently, reproduces the first to numerical precision.
-
-\subsubsection{Opening the signal region}
+Figure~\ref{fig:inclusive} shows the mass spectrum after the photon selection. Of the 41.6 \ttH\ events that were produced, 13.7 remain, an efficiency of 33.0\%. They are lost in a continuum of about 6\,400 events per GeV, and 88\% of the Higgs peak itself is gluon fusion. In the mass window we expect $S=12.7$ on a background whose fluctuation alone is about 200 events, so $\delta\mu=15.8$. Better photon requirements cannot help, since the photons from gluon fusion look just like those from \ttH. We have to look at what else is in the event.
 
 \begin{figure*}[tb]
-\includegraphics[width=0.99\textwidth]{part6_postfit_spectra.png}
-\caption{\label{fig:postfit}Diphoton mass spectra of the data (points, with Poisson intervals~\cite{Garwood}) in the three categories, and the result of the simultaneous fit: continuum (light blue), other Higgs processes (dark blue), and \ttH\ (red). Data are shown in bins of 2.5\GeV, while the fit uses bins of 1\GeV\ and is drawn in events per 2.5\GeV.}
+\includegraphics[width=0.93\textwidth]{part2_top_observables.png}
+\caption{\label{fig:observables}Distributions after the photon selection, each normalized to unit area: numbers of jets and of $b$-tagged jets, highest $b$-tagging quantile in the event, number of leptons, missing transverse momentum, and scalar sum of the jet transverse momenta. Lines: simulated Higgs processes. Points: data in the mass sidebands, i.e.\ the continuum.}
 \end{figure*}
 
-Figure~\ref{fig:postfit} shows what we found. In Hadronic~2 and Leptonic, where the continuum contributes one to two events per bin, the bins around 125\GeV\ stand out. In Hadronic~2 there are 9 events in the mass window, where we expected 4.7 without and 6.8 with \ttH. In Leptonic there are 6, compared with 3.7 and 6.1. Hadronic~1 contains 23, where 23.6 and 25.0 were expected, so this category by itself shows nothing. The curves are not fitted to each panel separately. They share one value of \muttH, and the continuum is
-determined together with it over the whole mass range.
+Figure~\ref{fig:observables} compares six observables that should reflect the presence of top quarks. Gluon fusion and the continuum behave alike. About 60\% of these events contain no jet at all, because nothing in these processes \emph{requires} a jet. One appears only when an incoming parton radiates an additional gluon. In \ttH\ the jets are decay products of the top quarks, so they are there from the start, and the distribution peaks at about three. The same argument explains the $b$ jets, which more than 95\% of the continuum events lack, and the leptons. These curves are shaped by the normalized differential cross sections of the processes, but they also contain the efficiency and resolution of the detector, so they are not measurements of them.
+
+How strictly should a $b$ jet be identified? We compared the four released working points. Stricter ones reject more background but also lose $b$ jets. The expected $\delta\mu$ is 1.059, 1.013, 0.958, and 0.993 for efficiencies of 85\%, 77\%, 70\%, and 60\%, so we chose 70\%. When we resampled the events 1\,000 times, this choice won in $97\%$ of the cases.
+
+\begin{figure}[tb]
+\includegraphics[width=\columnwidth]{part2_higgs_composition.png}
+\caption{\label{fig:composition}Simulated composition of the Higgs events in the mass window before and after the top-quark selection.}
+\end{figure}
+
+Table~\ref{tab:processes} shows the effect of the complete selection. It keeps half of the \ttH\ signal but only 0.3\% of the sideband events and 0.2\% of the gluon-fusion events. Before the selection 1\% of the Higgs peak comes from \ttH. Afterwards it is 56\% in the hadronic and 95\% in the leptonic region (Fig.~\ref{fig:composition}), so the peak is now dominated by \ttH. These fractions refer to Higgs events only. The hadronic region still holds about 100 continuum events in the mass window for 4 signal events, and this is where the BDT has to start.
+
+\subsection{Performance of the BDT and the categories}
+\label{sec:bdt}
+
+\begin{figure*}[tb]
+\includegraphics[width=0.93\textwidth]{part3_bdt_diagnostics_hadronic.png}
+\caption{\label{fig:bdt}Validation of the hadronic BDT. Left: score of simulated \ttH\ (red) and control-region data (blue) for the training half (filled) and the evaluation half (points). Middle: signal efficiency against background acceptance (ROC curve) for two implementations. Right: area under the ROC curve as a function of the number of trees.}
+\end{figure*}
+
+Figure~\ref{fig:bdt} shows how well the hadronic BDT separates \ttH\ from the background. The area under the ROC curve (AUC) is 0.5 for random guessing and 1 for perfect separation. We find 0.888 for the evaluation half, compared with 0.913 for the training half. This gap is small but statistically significant (Kolmogorov--Smirnov $p=0.002$ for signal and 0.015 for background), so a little overtraining is present. It does not bias the result, because training events are never used for predictions. The most important input is $\pT/\myy$ of the softer photon, followed by the \pT\ of the third jet. This makes sense physically. In \ttH\ events the Higgs boson recoils against two heavy quarks and its photons are hard, and the third jet comes from a $W$ decay and not from soft radiation. The score is nearly uncorrelated with \myy\ in the sidebands (correlation $-0.05$), so we see no sign that the BDT creates a peak.
+
+We also trained a BDT for the leptonic region, and it failed. Its AUC is 0.994 for the training events but only 0.781 for the others, because with just 158 background events it learns individual events by heart. A more fundamental problem is that the real leptonic sidebands do not look like the training sample ($p=0.002$). The real background probably consists mostly of top-quark pairs with two genuine photons~\cite{Dickinson}, which our control sample lacks. We had agreed beforehand to use this BDT only if the AUC gap was at most 0.02, both $p$-values were above 0.05, and $\delta\mu$ improved by 5\%. It misses the first two by a wide margin, so we kept the simple leptonic selection. We had set no such rule for the hadronic BDT, which would narrowly miss the first two conditions as well. We kept it as a judgment, because the gap is small and the hadronic $\delta\mu$, evaluated on events not used for training, improves from 2.60 to 1.24, ten times more than the 5\% we had required of the leptonic one.
+
+\begin{figure}[tb]
+\includegraphics[width=\columnwidth]{part4_hadronic_categories.png}
+\caption{\label{fig:categories}Normalized hadronic BDT score of simulated \ttH\ and gluon-fusion events and of data in the sidebands. Dashed lines are the category boundaries. Events in the grey area are not used.}
+\end{figure}
+
+The search for the best boundaries gives two hadronic categories (Fig.~\ref{fig:categories}), \emph{Hadronic~2} with a score above 0.76 and \emph{Hadronic~1} from 0.36 to 0.76. A third one would gain only 1.6\%. The events of the leptonic region form the third category, \emph{Leptonic}. Table~\ref{tab:categories} lists the event numbers. Merging all three into one sample would give $\delta\mu=1.04$, whereas keeping them separate gives $0.77$.
+
+\begin{table}[tb]
+\caption{\label{tab:categories}Expected, observed, and fitted event numbers. ``Window'' is 122.1--128.2\GeV, ``all'' is 105--160\GeV. Fitted numbers are estimates for the whole sample and do not identify individual \ttH\ events.}
+\begin{ruledtabular}
+\begin{tabular}{lcccc}
+ & Had.~2 & Had.~1 & Lept. & Sum \\\hline
+\multicolumn{5}{l}{\emph{Expected in the window, Standard Model}}\\
+\ttH & 2.08 & 1.40 & 2.39 & 5.86\\
+Other Higgs & 0.60 & 1.02 & 0.12 & 1.75\\
+Continuum & 4.08 & 22.6 & 3.60 & 30.3\\
+\multicolumn{5}{l}{\emph{Observed}}\\
+Window & 9 & 23 & 6 & 38\\
+All & 38 & 187 & 33 & 258\\
+\multicolumn{5}{l}{\emph{Fitted}}\\
+\ttH\ peak & 4.24 & 2.96 & 4.93 & 12.1\\
+Continuum, all & 31.8 & 182.8 & 29.1 & 243.8\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\subsection{Sensitivity step by step}
+\label{sec:steps}
+
+\begin{table}[tb]
+\caption{\label{tab:steps}Expected sensitivity after each step, with statistical uncertainties only. $S$, $R$, and $B$ are the expected numbers of \ttH, other Higgs, and continuum events in the mass window. The first four rows are counting estimates that treat the background as known. The last row is the likelihood fit; with systematic uncertainties it gives $\delta\mu=0.80$.}
+\begin{ruledtabular}
+\begin{tabular}{lccccc}
+Step & $S$ & $R$ & $B$ & $Z$ & $\delta\mu$ \\\hline
+Two photons only & 12.7 & $1\,272$ & $39\,094$ & 0.06 & 15.8\\
+$+$ \ttH\ selection & 6.45 & 3.31 & $107$ & 1.20 & 0.96\\
+$+$ ML classifier & 4.48 & 0.72 & 7.62 & 1.46 & 0.79\\
+$+$ Categories & 5.88 & 1.81 & 29.9 & 1.48 & 0.77\\
+$+$ \myy\ fit & & & & 1.49 & 0.77\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+Table~\ref{tab:steps} summarizes what each step contributes. Requiring the decay products of the top quarks improves the expected uncertainty by a factor of 16.5. This is by far the largest gain, and it does not come from any algorithm. It comes from the fact that a top quark cannot decay without leaving a $b$ jet and either a lepton or more jets, while an ordinary pair of photons has no reason to be accompanied by them. The BDT improves $\delta\mu$ by another 17\% and the categories by 2\%. The fit does not improve the precision further but makes it honest, as it has to measure the continuum itself.
+
+One caveat applies to these numbers. The category boundaries were chosen on the same simulated events and sidebands that predict the sensitivity, so the prediction can be too optimistic. We quantified this by repeating the complete chain 40 times with separate events for training, optimization, and evaluation. The average $\delta\mu$ is $0.768$ on the events used for the choice and $0.788$ on independent ones, a difference of 2.5\%. The observed result is not affected, since the data in the signal region played no role in the optimization.
+
+\subsection{The signal strength}
+\label{sec:fit}
+
+\begin{figure*}[tb]
+\includegraphics[width=0.96\textwidth]{part6_postfit_spectra.png}
+\caption{\label{fig:postfit}Diphoton mass spectra of the data (points) in the three categories and the result of the simultaneous fit: continuum (light blue), other Higgs processes (dark blue), and \ttH\ (red). Data are shown in bins of 2.5\GeV, while the fit uses bins of 1\GeV.}
+\end{figure*}
+
+Before opening the signal region we applied the fit to an Asimov data set, in which every bin contains exactly the expected number of events. It gives $\muttH=1.00^{+0.88}_{-0.72}$ and an expected significance of $1.46\sigma$. In 500 simulated experiments the fit was unbiased. We then opened the signal region once.
+
+Figure~\ref{fig:postfit} shows what we found. In Hadronic~2 we observe 9 events in the mass window, where 4.7 were expected without and 6.8 with \ttH. In Leptonic there are 6, compared with 3.7 and 6.1. Hadronic~1 contains 23 events, in agreement with the background. The simultaneous fit gives
+\begin{equation}
+\muttH=1.97^{+0.99}_{-0.81}=1.97^{+0.94}_{-0.81}\,(\text{stat})\,^{+0.32}_{-0.13}\,(\text{syst}).
+\label{eq:result}
+\end{equation}
 
 \begin{figure}[tb]
 \includegraphics[width=\columnwidth]{part6_observed_nll_scan.png}
-\caption{\label{fig:scan}Profile likelihood scan of \muttH. Black: data with all uncertainties (solid) and with statistical uncertainties only (dashed). Red: expectation for the Standard Model. The horizontal line at 0.5 defines the 68.3\% interval, marked by the dotted lines.}
+\caption{\label{fig:scan}Profile likelihood scan of \muttH\ for the data with all uncertainties (black solid) and with statistical uncertainties only (dashed), and expectation for the Standard Model (red). The line at 0.5 defines the 68.3\% interval.}
 \end{figure}
 
-The simultaneous fit gives
+Figure~\ref{fig:scan} shows the scan behind this number. The minimum is the value for which the observed counts are most probable, and the width of the curve tells us how much information the data contain. It is steeper on the left, because with few events a low \muttH\ quickly fails to explain the events at 125\GeV, whereas a high one can still be reconciled with the data as a downward fluctuation. The dashed curve without systematic uncertainties is almost the same, so the experiment is limited by the number of events.
+
+Two questions can now be answered, and it is important to keep them apart. \emph{Is there a \ttH\ signal?} At $\muttH=0$ the curve reaches 3.94, so the absence of \ttH\ is disfavored at $Z=2.81\sigma$. Of 60\,000 experiments simulated after the unblinding without \ttH, $158$ look at least as signal-like as our data, which corresponds to $2.79\sigma$ and confirms Eq.~(\ref{eq:z}). By convention, evidence requires $3\sigma$ and an observation $5\sigma$, and we claim neither. \emph{Does the result agree with the Standard Model?} At $\muttH=1$ the curve reaches 0.74, or $1.2\sigma$. If the Standard Model is right, about every fourth experiment gives a result at least this far from 1. The rate is twice as high as predicted, but with our uncertainty this is not a significant difference. The 68.3\% intervals contain the true value in 67 to 69\% of further simulated experiments with \muttH\ between 1 and 3.
+
+The fitted signal corresponds to $12.1$ \ttH\ events. With the efficiency of 14.8\% for the three categories, Eq.~(\ref{eq:master}) gives
 \begin{equation}
-\muttH=\val{mu.nom}=\val{mu.obs.split}.
-\label{eq:result}
-\end{equation}
-Figure~\ref{fig:scan} shows the scan behind this number. The minimum of the black curve is the best fit, the value for which the observed event counts are most probable. The curve rises to 0.5 at 1.16 and 2.97, which are the limits of the 68.3\% interval. It is steeper on the left than on the right. This asymmetry is typical for small event numbers. If \muttH\ is lowered, we quickly run out of signal events to explain the bins at 125\GeV, whereas a larger \muttH\ can still be reconciled with the data as a downward
-fluctuation, and the larger the expected count, the larger its natural spread. The width of the curve tells us how much information the data contain. A hundred times more data would make it ten times narrower.
-
-The dashed curve, for which all nuisance parameters are fixed, is almost the same. The experiment is limited by the number of events. The split into a statistical and a systematic part in Eq.~(\ref{eq:result}) is obtained by subtracting the two intervals in quadrature, and it is only approximate. If the nuisance parameters are fixed at their best-fit instead of their nominal values, as ATLAS does, the two parts become $\val{mu.obs.statb}$ and $\val{mu.obs.systb}$. Among the systematic uncertainties, the theoretical cross section, the heavy-flavor uncertainty, and the parton shower have the largest influence
-(Fig.~\ref{fig:impacts}). We should add that these statements hold within our list of uncertainties. They do not prove that the effects we approximated or left out are negligible.
-
-Two different questions can now be answered, and it is important to keep them apart.
-
-\emph{Is there a \ttH\ signal?} At $\muttH=0$ the curve reaches 3.94, so according to Eq.~(\ref{eq:z}) the absence of \ttH\ is disfavored at $\val{z.obs.tot}\sigma$. The pseudo-experiments give $\val{toy.z}\sigma$. We had expected $\val{z.exp.tot}\sigma$. The data thus prefer a \ttH\ contribution, but not strongly enough. By convention, evidence requires $3\sigma$ and an observation $5\sigma$, and we claim neither.
-
-\emph{Does the result agree with the Standard Model?} At $\muttH=1$ the curve reaches 0.74, which corresponds to $\val{smsigma.obs.nom}\sigma$. If the Standard Model is right, a result at least this far from 1 occurs in $\val{toy.sm}$ of all experiments, i.e.\ about every fourth time. The measured rate is twice as high as predicted, but with our uncertainty this is not a significant difference.
-
-\begin{figure}[tb]
-\includegraphics[width=\columnwidth]{part6_mu_per_category.png}
-\caption{\label{fig:percat}Signal strength obtained from each category alone and from the simultaneous fit to all of them, with 68.3\% intervals. The dashed line is the Standard Model.}
-\end{figure}
-
-Where does the high value come from? Figure~\ref{fig:percat} shows separate fits to each category. Leptonic gives $\val{cat.lep.mu}$, close to the Standard Model. Hadronic~2 gives $\val{cat.h2.mu}$ and pulls the combination up. Hadronic~1 has such a large uncertainty that it hardly matters. The three values are compatible with a common \muttH\ ($p=\val{compat.p}$). Without Hadronic~2 we would obtain $\val{cat.noh2.mu}$ and a significance of $\val{cat.noh2.z}\sigma$. The excess is therefore carried by a handful of events in one category. It is compatible with a
-statistical fluctuation, but we cannot prove that this is what it is. An imperfect description of the continuum, which rests on 26 sideband events there, could contribute as well.
-
-\subsubsection{From the signal strength to a cross section}
-
-The fit corresponds to $\val{ev.sfit.sum}$ \ttH\ events in the Gaussian peaks of the three categories. This is an estimate for the sample as a whole. We cannot point at any particular event and say that it contains a top-quark pair and a Higgs boson. According to Eq.~(\ref{eq:master}) we have to divide by the efficiency of 14.78\% and the luminosity to obtain what the experiment measures directly,
-\begin{equation}
-\sigma_{\ttH}\times\Byy=\val{rate.nom}\fb ,
+\sigma_{\ttH}\times\Byy=2.27^{+1.11}_{-0.93}\fb ,
 \label{eq:rate}
 \end{equation}
-compared with 1.15\fb\ in the Standard Model. For this fit we removed the uncertainties of $\sigma_{\ttH}^{\mathrm{SM}}$ and \Byy\ from the signal, because the measured product does not depend on either prediction. If we assume that the Higgs boson decays to photons as often as the Standard Model says, we can divide by $\Byy=0.00227$ and find
-\begin{equation}
-\sigma_{\ttH}=\val{sigma.nom}\pb ,
-\label{eq:xsec}
-\end{equation}
-compared with 0.507\pb.
+compared with 1.15\fb\ in the Standard Model, and $\sigma_{\ttH}=1.00^{+0.49}_{-0.41}\pb$ if \Byy\ has its Standard Model value.
 
 \subsection{The top Yukawa coupling}
 \label{sec:yukawa}
 
-\subsubsection{With a fixed branching fraction}
-
-Coming back to the question we started with: what does this rate say about the strength of the interaction? We first make the simplest assumption, that a modified coupling changes nothing but the number of \ttH\ events produced. Then \Byy\ cancels in Eq.~(\ref{eq:mu}), Eq.~(\ref{eq:kappasq}) gives $\muttH=\kt^2$, and
+\emph{With a fixed branching fraction.} What does this rate say about the strength of the interaction? We first assume that a modified coupling changes nothing but the number of \ttH\ events produced. Then $\muttH=\kt^2$, and taking the square root of the central value and of both ends of the interval gives
 \begin{equation}
-|\kt|=\sqrt{\muttH}=\val{kappa.nom}\qquad(\Byy\text{ fixed}).
+|\kt|=1.41^{+0.32}_{-0.33},\qquad |y_t|=1.39^{+0.31}_{-0.33}.
 \label{eq:ktresult}
 \end{equation}
-We obtained the interval by taking the square root of both ends of the interval for \muttH. This is exact, because the likelihood does not care whether we label its horizontal axis with $\mu$ or with $\sqrt\mu$. The usual error propagation, $\delta\kt=\delta\mu/(2\sqrt{\mu})$, would replace the square root by its tangent, which is a poor approximation when the uncertainty is half as large as the value. It does explain, however, why the relative uncertainty of the coupling (23\%) is only about half that of the rate (46\%). Multiplying by Eq.~(\ref{eq:yt}) gives
-\begin{equation}
-|y_t|=\val{yt.nom}\qquad(\Byy\text{ fixed}),
-\label{eq:ytresult}
-\end{equation}
-where the Standard Model predicts $\val{yt.sm}$. The difference is again $\val{smsigma.obs.nom}\sigma$, so the data are consistent with the predicted relation between mass and coupling, and the high central value is not evidence for a stronger interaction. A vanishing coupling would mean $\muttH=0$ and is disfavored at $2.8\sigma$ under the same assumption.
-
-We can only quote the magnitude. Since the rate depends on $\kt^2$, the values $+1.41$ and $-1.41$ predict exactly the same data. The intervals inherit the coverage of the signal strength, which we found to be correct within two percentage points.
-
-\subsubsection{When the coupling also acts in the decay}
-
-How good is the assumption that \Byy\ stays fixed? Photons couple to electric charge, and the Higgs boson has none, so it cannot decay to photons directly. The decay proceeds through loops of charged particles, above all of $W$ bosons and of top quarks. A change of the top coupling therefore changes not only how many \ttH\ events are produced but also how many of them we see in the diphoton channel. The amplitudes of the two loops add up before they are squared:
-\begin{equation}
-\Gamma_{\gamma\gamma}\propto\left|A_W+\kt A_t\right|^2,\qquad A_W\simeq-8.3,\quad A_t\simeq+1.8 ,
-\label{eq:interference}
-\end{equation}
-where we calculated the values at leading order. The opposite signs are decisive. The top loop works against the dominant $W$ loop, so a \emph{stronger} top coupling \emph{reduces} the decay rate. For negative \kt\ the two loops add up, and the rate increases.
-
-To describe this quantitatively we use the parametrization of the ATLAS coupling analysis at 13\TeV~\cite[Table~9]{ATLASkappa}, in which all couplings other than \kt\ are kept at their Standard Model values:
-\begin{align}
-\Gamma_{\gamma\gamma}&\propto1.59-0.67\,\kt+0.07\,\kt^2,\nonumber\\
-\Gamma_{gg}&\propto1.11\,\kt^2-0.12\,\kt+0.01,\nonumber\\
-\sigma_{\mathrm{ggF}}&\propto1.04\,\kt^2-0.04\,\kt+0.002,\label{eq:kappas}\\
-\sigma_{tHq}&\propto2.63\,\kt^2-5.21\,\kt+3.58,\nonumber\\
-\sigma_{tWH}&\propto2.91\,\kt^2-4.22\,\kt+2.31 .\nonumber
-\end{align}
-The formulas for \tH\ are also used by CMS~\cite[Sec.~4]{CMStH}. Because of rounding the coefficients do not add up exactly to one; the first line gives 0.99 at $\kt=1$. We divide each formula by its value at $\kt=1$ so that the Standard Model is reproduced exactly. Our own leading-order calculation of the first line gives $1.64-0.72\,\kt+0.08\,\kt^2$, which confirms its shape. The branching fraction is the ratio of the partial width to the total width, and the total width changes as well, mainly because 8.2\% of all Higgs bosons decay
-to gluons through a top loop. We assume that there are no decays into unknown particles. The rounded first line becomes negative between $\kt=4.35$ and 5.22, which is impossible for a decay width, so we restrict ourselves to $-3<\kt<4.3$.
+The Standard Model predicts 1 and $0.991$. The difference is again $1.2\sigma$, so the data are consistent with the predicted relation between mass and coupling. The relative uncertainty of the coupling (23\%) is half that of the rate (46\%), because the rate depends on the square. For the same reason we can only quote the magnitude.
 
 \begin{figure}[tb]
 \includegraphics[width=\columnwidth]{part9_rate_vs_kappa.png}
-\caption{\label{fig:rate}Theoretical calculation of the rate of \ttH\ events with \Hyy, relative to the Standard Model, as a function of \kt. Black: branching fraction fixed. Blue: branching fraction calculated from Eq.~(\ref{eq:kappas}), shown separately as the dashed line. The grey band is the measured signal strength.}
+\caption{\label{fig:rate}Calculated rate of \ttH\ events with \Hyy\ relative to the Standard Model as a function of \kt, with the branching fraction fixed (black) and depending on \kt\ (blue). The dashed line is the branching fraction itself, the grey band the measured signal strength.}
 \end{figure}
 
-Figure~\ref{fig:rate} shows the consequence. With a fixed branching fraction (black) the rate is a parabola, and each rate corresponds to one value of $|\kt|$. When the decay is included (blue), the rate at positive \kt\ first rises with the production cross section, but more slowly, since the branching fraction (dashed) falls at the same time. At $\kt=\val{peak.new.k}$ the two effects balance, and the rate reaches a local maximum of $\val{peak.new.mu}$ times the Standard Model. Beyond this point it decreases. A larger coupling no longer means more events. Our measured value of 1.97 lies
-above this maximum, so on the positive side no value of \kt\ reproduces it exactly, and a wide range around 2 comes equally close. On the negative side the interference is constructive, and the same rate is reached at $\kt\simeq-0.93$.
+\emph{When the coupling also acts in the decay.} How good is this assumption? The Higgs boson has no electric charge and decays to photons only through the loops of Fig.~\ref{fig:feynman}, whose amplitudes add up before they are squared. The $W$ loop dominates, and the top loop has the opposite sign, so a \emph{stronger} top coupling \emph{reduces} the decay rate. With all other couplings at their Standard Model values~\cite{ATLASkappa},
+\begin{align}
+\Gamma_{\gamma\gamma}&\propto1.59-0.67\,\kt+0.07\,\kt^2,\nonumber\\
+\sigma_{\mathrm{ggF}}&\propto1.04\,\kt^2-0.04\,\kt+0.002,\label{eq:kappas}\\
+\sigma_{tHq}&\propto2.63\,\kt^2-5.21\,\kt+3.58 ,\nonumber
+\end{align}
+and similar expressions hold for the decay to gluons and for $tWH$. Figure~\ref{fig:rate} shows the consequence. At positive \kt\ the production grows while the branching fraction falls, and the rate has a local maximum of $1.70$ times the Standard Model at $\kt=1.98$. A larger coupling no longer means more events. Our measured value lies above this maximum, so a wide range of positive \kt\ describes it about equally well, and so does a region at negative \kt.
 
-\begin{figure*}[tb]
-\includegraphics[width=0.97\textwidth]{part9_kappa_sets.png}
-\caption{\label{fig:kappa}Profile likelihood of the data as a function of \kt\ for three assumptions: branching fraction fixed (black), coupling-dependent branching fraction for \ttH\ only (blue), and all Higgs processes scaled (green). Left: released $tHjb$ normalization, as in the nominal result. Right: corrected normalization. The bars at the bottom mark the complete 68.3\% sets. These are three interpretations of one measurement and not independent results.}
-\end{figure*}
-
-Changing only the \ttH\ rate is still not consistent, since the other Higgs processes in our sample decay to photons with the same branching fraction, and gluon fusion and \tH\ depend on \kt\ themselves. In the last step we therefore repeated the fit to the data with \kt\ in place of \muttH\ and scaled every process according to Eq.~(\ref{eq:kappas}). At $\kt=1$ this likelihood agrees with that of Eq.~(\ref{eq:nll}) in every bin. Because the likelihood now has more than one minimum, we started the fit from twelve values between $-2.5$ and 4 and determined
-\emph{all} regions below the threshold. The results are shown in Fig.~\ref{fig:kappa} and Table~\ref{tab:kappa}.
-
-\begin{table}[tb]
-\caption{\label{tab:kappa}Allowed values of \kt\ for the nominal $tHjb$ normalization unless stated otherwise. Global sets are defined relative to the lowest minimum over both signs. Conditional intervals assume $\kt>0$. The asterisk marks the limit of the studied range, which is not an exclusion.}
-\begin{ruledtabular}
-\begin{tabular}{ll}
-Assumption & Allowed values of \kt \\\hline
-\multicolumn{2}{l}{\emph{Observed, global, 68.3\%}}\\
-\Byy\ fixed & $\val{kt.fix.obs.nom.g68}$\\
-$\Byy(\kt)$, \ttH\ only & $\val{kt.a.obs.nom.g68}$\\
-All processes & $\val{kt.b.obs.nom.g68}$\\
-All, corrected $tHjb$ & $\val{kt.b.obs.yr.g68}$\\
-\multicolumn{2}{l}{\emph{Observed, global, 95\%}}\\
-\Byy\ fixed & $\val{kt.fix.obs.nom.g95}$\\
-All processes & $\val{kt.b.obs.nom.g95}$\\
-\multicolumn{2}{l}{\emph{Observed, conditional on $\kt>0$, 68.3\%}}\\
-\Byy\ fixed & $\val{kt.fix.obs.nom.p68}$\\
-All processes & $\val{kt.b.obs.nom.p68}$\\
-\multicolumn{2}{l}{\emph{Expected for the Standard Model, global}}\\
-\Byy\ fixed, 68.3\% & $\val{kt.fix.exp.nom.g68}$\\
-All processes, 68.3\% & $\val{kt.b.exp.nom.g68}$\\
-All processes, 95\% & $\val{kt.b.exp.nom.g95}^{*}$\\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-With all processes included, the 68.3\% set is
+We therefore repeated the fit with \kt\ in place of \muttH\ and scaled every Higgs process accordingly. The 68.3\% set consists of two separate regions,
 \begin{equation}
-\kt\in\val{kt.b.obs.nom.g68}.
+\kt\in[-0.98, -0.59]\cup[1.16, 2.88].
 \label{eq:ktset}
 \end{equation}
-It consists of two separate regions, and the values in between are excluded at this level. It would be wrong to quote it as one interval from $-0.98$ to 2.88. The allowed range on the positive side is almost three times as wide as for a fixed branching fraction. There are two minima, at $\kt=\val{kt.b.obs.nom.neg}$ and $\val{kt.b.obs.nom.pos}$. The negative one is lower, but only by 0.06 in $-\ln L$, which is meaningless. With the corrected $tHjb$ normalization the order is reversed, and the positive minimum is lower by 0.28 (right panel). At negative \kt\
-the interference in \tH\ production turns constructive, and at $\kt=-1$ the $tHq$ cross section is more than eleven times larger than in the Standard Model. A normalization error that is negligible in the Standard Model is amplified accordingly. Either way, our data do not determine the sign of the coupling. Earlier measurements that combined many channels excluded a negative sign of the fermion couplings relative to those of the $W$ and $Z$ bosons, as stated in Ref.~\cite[Sec.~7.2]{ATLASkappa}. If \kt\ vanished, the full model would be disfavored at $2.8\sigma$, or $2.3\sigma$ with the corrected normalization, a little less than in the
-simple interpretation.
+The minima of the two regions differ by only 0.06 in \DNLL, so our data do not determine the sign. With the corrected $tHjb$ cross section the set becomes $[-0.74, -0.45]\cup[1.10, 2.97]$, and the positive minimum is the lower one. The efficiencies were kept at their Standard Model values, which is doubtful for \tH, so we regard Eq.~(\ref{eq:ktset}) as an illustration and not as a precise determination. Nothing about the data changed between Eqs.~(\ref{eq:ktresult}) and (\ref{eq:ktset}). What changed is what we were willing to assume.
 
-One more approximation has to be mentioned. We changed the rates of the processes but kept the simulated kinematics and efficiencies of the Standard Model. For \ttH\ this should be harmless, as a real factor \kt\ only multiplies the amplitude. For \tH\ it is doubtful, because the two interfering diagrams produce different kinematics. The released data contain no samples with modified couplings with which we could test this. Equation~(\ref{eq:ktset}) should therefore be regarded as an illustration of how the interpretation depends on the assumptions, and not as a precise determination of \kt.
-
-We consider this the most instructive part of the experiment. Nothing about the data changed between Eqs.~(\ref{eq:ktresult}) and (\ref{eq:ktset}). What changed is what we were willing to assume. A measured rate becomes a statement about a fundamental coupling only through a theory of how the coupling enters, and the precision of the second depends on that theory as much as on the data.
-
-\subsection{Checks made after the unblinding}
+\subsection{Robustness and comparison with ATLAS}
 \label{sec:checks}
 
-Looking at the data inevitably raises new questions. We list the checks that followed separately, because they were made with knowledge of the result. None of them replaces it.
-
 \begin{table}[tb]
-\caption{\label{tab:robust}Results of the fit when one ingredient is changed. All of these checks were made after the unblinding.}
-\begin{ruledtabular}
-\begin{tabular}{lcc}
-Change & \muttH & $Z$ [$\sigma$] \\\hline
-None (nominal) & $\val{mu.nom}$ & \val{z.obs.tot}\\
-Corrected $tHjb$ normalization & $\val{mu.yr}$ & \val{z.obs.yr}\\
-Without Hadronic~2 & $\val{cat.noh2.mu}$ & \val{cat.noh2.z}\\
-Without Hadronic~1 & $\val{cat.noh1.mu}$ & \val{cat.noh1.z}\\
-Without Leptonic & $\val{cat.nolep.mu}$ & \val{cat.nolep.z}\\
-Power law in Leptonic & $\val{bkg.1.mu}$ & \val{bkg.1.z}\\
-Power law everywhere & $\val{bkg.2.mu}$ & \val{bkg.2.z}\\
-Quadratic exponent everywhere & $\val{bkg.4.mu}$ & \val{bkg.4.z}\\
-Spurious signal doubled & $\val{bkg.6.mu}$ & \val{bkg.6.z}\\
-Full simulated peak shape & $\val{inp.5.mu}$ & \val{inp.5.z}\\
-Luminosity 36.64\ifb & $\val{inp.3.mu}$ & \val{inp.3.z}\\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-Table~\ref{tab:robust} shows what happens if we change one ingredient at a time. Correcting the $tHjb$ normalization lowers \muttH\ by 0.04, about 5\% of its uncertainty. Removing Hadronic~1, the category with the questionable background model, changes nothing. Other functions for the continuum raise \muttH\ by at most 0.23, a quarter of its uncertainty. The documentation now quotes a slightly larger luminosity of 36.64\ifb~\cite{OpenDataDocs}, which would lower \muttH\ by 0.03. The released files also contain variations of the jet energy resolution, which we had overlooked at
-first. They change the \ttH\ yield by less than 1\% and \muttH\ by 0.001.
-
-In one line of the table the significance exceeds $3\sigma$. We attach no meaning to it. If one tries enough variations, some of them will cross any threshold, and this one has a worse expected sensitivity than the nominal fit ($1.36\sigma$). What we take from the table is that the result is stable against reasonable changes of the model, and that its one real dependence is on the events in Hadronic~2.
-
-\subsection{Discussion}
-\label{sec:discussion}
-
-\subsubsection{Where the sensitivity comes from}
-
-\begin{table}[tb]
-\caption{\label{tab:steps}Expected sensitivity after each step of the analysis. $S$, $R$, and $B$ are the expected numbers of \ttH, other Higgs, and continuum events in the mass window. The first four rows are counting estimates from Eqs.~(\ref{eq:dmu}) and (\ref{eq:za}), in which the background is assumed to be known. The last row is the likelihood fit, which determines the continuum itself and whose significance follows from Eq.~(\ref{eq:z}). All uncertainties are statistical only; with systematic uncertainties the last $\delta\mu$ is \val{step.fit.tot}.}
-\begin{ruledtabular}
-\begin{tabular}{lccccc}
-Step & $S$ & $R$ & $B$ & $Z_A$ & $\delta\mu$ \\\hline
-Two photons only & \val{step.pho.s} & $\val{step.pho.h}$ & $\val{step.pho.b}$ & \val{step.pho.z} & \val{step.pho.dmu}\\
-$+$ \ttH\ selection & \val{step.top.s} & \val{step.top.h} & $\val{step.top.b}$ & \val{step.top.z} & \val{step.top.dmu}\\
-$+$ BDT & \val{step.bdt.s} & \val{step.bdt.h} & \val{step.bdt.b} & \val{step.bdt.z} & \val{step.bdt.dmu}\\
-$+$ categories & \val{step.cat.s} & \val{step.cat.h} & \val{step.cat.b} & \val{step.cat.z} & \val{step.cat.dmu}\\
-$+$ \myy\ fit & & & & \val{step.fit.z} & \val{step.fit.dmu}\\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-Table~\ref{tab:steps} collects the expected sensitivity after each step, and it can be read as a summary of the whole analysis. With two photons alone the Higgs boson can be reconstructed, but \ttH\ is hopelessly buried. The \ttH\ selection reduces the continuum by a factor of 365 and the other Higgs processes by a factor of 384, at the cost of half of the signal, and improves the expected uncertainty by a factor of 16.5. The BDT removes another 93\% of the remaining
-continuum and improves it by 17\%. The categories bring back signal that the BDT threshold had discarded. The fit, finally, does not improve the precision but makes it honest, as it no longer assumes that the background is known. In total, $\delta\mu$ improves by a factor of 20.
-
-The order of magnitude of these gains is worth remembering. Nearly everything was achieved by asking what a \ttH\ event must look like according to the theory of Sec.~\ref{sec:theory}. The statistical methods were essential for turning the result into a number with an uncertainty, but they could not have replaced this first step.
-
-\subsubsection{What the measurement says}
-
-\begin{table}[tb]
-\caption{\label{tab:results}Results in the order of increasing theoretical input, for the nominal $tHjb$ normalization, which was frozen before the unblinding, and for the corrected one. Rows marked ``\Byy\ fixed'' assume the Standard Model value of the branching fraction.}
+\caption{\label{tab:results}Results in the order of increasing theoretical input, for the nominal analysis, which was frozen before the unblinding, and with the corrected $tHjb$ cross section. The last three rows assume the Standard Model value of \Byy.}
 \begin{ruledtabular}
 \begin{tabular}{lccc}
 Quantity & Nominal & Corr.\ $tHjb$ & SM \\\hline
-$\sigma_{\ttH}\times\Byy$ [fb] & $\val{rate.nom}$ & $\val{rate.yr}$ & 1.15 \\[2pt]
-\muttH & $\val{mu.nom}$ & $\val{mu.yr}$ & 1 \\[2pt]
-$Z$ for $\muttH=0$ [$\sigma$] & \val{z.obs.nom} & \val{z.obs.yr} & \\[2pt]
-$\sigma_{\ttH}$ [pb], \Byy\ fixed & $\val{sigma.nom}$ & $\val{sigma.yr}$ & 0.507 \\[2pt]
-$|\kt|$, \Byy\ fixed & $\val{kappa.nom}$ & $\val{kappa.yr}$ & 1 \\[2pt]
-$|y_t|$, \Byy\ fixed & $\val{yt.nom}$ & $\val{yt.yr}$ & \val{yt.sm} \\
+$\sigma_{\ttH}\times\Byy$ [fb] & $2.27^{+1.11}_{-0.93}$ & $2.22^{+1.11}_{-0.93}$ & 1.15 \\[2pt]
+\muttH & $1.97^{+0.99}_{-0.81}$ & $1.93^{+0.99}_{-0.81}$ & 1 \\[2pt]
+$Z$ [$\sigma$] & 2.81 & 2.73 & \\[2pt]
+$\sigma_{\ttH}$ [pb] & $1.00^{+0.49}_{-0.41}$ & $0.98^{+0.49}_{-0.41}$ & 0.507 \\[2pt]
+$|\kt|$ & $1.41^{+0.32}_{-0.33}$ & $1.39^{+0.32}_{-0.33}$ & 1 \\[2pt]
+$|y_t|$ & $1.39^{+0.31}_{-0.33}$ & $1.38^{+0.32}_{-0.33}$ & 0.991 \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
 
-Table~\ref{tab:results} lists the results in the order in which assumptions are added. The first row is closest to what we observed, the last one furthest away. Two statements can be made at the same time, and they do not contradict each other. The data favor the presence of \ttH\ production at $\val{z.obs.nom}\sigma$, and they agree with the Standard Model at $\val{smsigma.obs.nom}\sigma$. The measured rate is about twice as large as predicted, but the uncertainty is so large that
-both twice the Standard Model rate and the rate itself are consistent with the data. At the 95\% level, the fit allows anything from half to four times the predicted rate.
+The following checks were made after the unblinding, and none of them replaces the nominal result. Correcting the $tHjb$ cross section lowers \muttH\ by only 0.04 (Table~\ref{tab:results}). Other functions for the continuum raise it by at most 0.23, and the complete simulated peak shape by 0.05. Fits to the individual categories give $2.95^{+1.70}_{-1.33}$ in Hadronic~2, $2.37^{+4.20}_{-3.62}$ in Hadronic~1, and $1.19^{+1.25}_{-0.93}$ in Leptonic, which are compatible with each other ($p=0.59$). Without Hadronic~1 the result stays at 1.97. Without Hadronic~2 it drops to $1.28^{+1.22}_{-0.94}$ with a significance of $1.45\sigma$. The high value is therefore carried by a handful of events in one category, which is compatible with a statistical fluctuation.
 
-The observed significance is higher than the expected one for the same reason that \muttH\ is high. With a signal twice as strong as predicted, a background-only explanation is correspondingly harder. It does not mean that our analysis is more sensitive than planned.
+ATLAS analyzed the same collisions with five \ttH\ and four \tH\ categories and expected $1.8\sigma$ for \ttH\ and \tH\ together~\cite{ATLAS36}, close to our $1.46\sigma$ for \ttH\ alone. The observed ATLAS result is $0.5^{+0.6}_{-0.6}$, below the Standard Model, while ours is above it. Because the data overlap, the two uncertainties cannot simply be combined. The analyses use different reconstruction, classifiers, and category boundaries, and with 9 and 6 events in our two most sensitive windows, a few events that pass one selection and not the other can move the result substantially. With the full data set of 139\ifb, ATLAS later measured $1.43^{+0.33}_{-0.31}\,(\mathrm{stat})\,^{+0.21}_{-0.15}\,(\mathrm{syst})$~\cite{ATLASCP}.
 
-\subsubsection{Comparison with ATLAS}
-\label{sec:atlas}
-
-\begin{table*}[tb]
-\caption{\label{tab:atlas}Comparison with published ATLAS results in the diphoton channel. $S_{90}$ and $B_{90}$ are the expected Higgs signal of all production modes and the expected continuum in the smallest mass intervals containing 90\% of the signal, summed over the \ttH\ categories. The ATLAS data sets contain the collisions analyzed here, so the results are not independent. A dash means that the quantity is not quoted here.}
-\begin{ruledtabular}
-\begin{tabular}{lcccc}
- & This analysis & ATLAS 2018~\cite{ATLAS36} & ATLAS 2018~\cite{ATLAS80} & ATLAS 2020~\cite{ATLASCP} \\\hline
-Luminosity & 36.1\ifb & 36.1\ifb & 79.8\ifb & 139\ifb \\
-Measured process & \ttH\ (\tH\ fixed) & $\ttH+\tH$ & \ttH & \ttH\ (others fixed) \\
-Categories for \ttH & 3 & 5 (and 4 for \tH) & 7 & 20 \\
-Classifier & BDT (hadronic only) & BDT (hadronic only) & BDT & BDT \\
-\ttH\ efficiency, two photons & 33.0\% & 39.1\% (Table~5) & -- & -- \\
-\ttH\ efficiency, \ttH\ categories & 15.3\% & 18.9\% (Table~5) & -- & -- \\
-$S_{90}$ / $B_{90}$ & \val{s90.us} / \val{b90.us} & \val{s90.at} / \val{b90.at} (Table~27) & -- & -- \\
-Expected significance [$\sigma$] & \val{z.exp.tot} & 1.8 (Table~7) & 3.7 & 4.4 \\
-Observed significance [$\sigma$] & \val{z.obs.tot} & 1.0 (Table~7) & 4.1 & 5.2 \\
-Signal strength & $\val{mu.nom}$ & $0.5^{+0.6}_{-0.6}$ (Sec.~8.2.2) & $\approx1.4$\footnote{Calculated by us from the measured cross section of $710^{+210}_{-190}\,(\mathrm{stat})\,^{+120}_{-90}\,(\mathrm{syst})\fb$~\cite[Table~3]{ATLAS80} and the Standard Model value of $507\fb$.} & $1.43^{+0.33}_{-0.31}\,(\mathrm{stat})\,^{+0.21}_{-0.15}\,(\mathrm{syst})$ \\
-$\sigma_{\ttH}\times\Byy$ [fb] & $\val{rate.nom}$ & -- & -- & $1.64^{+0.38}_{-0.36}\,(\mathrm{stat})\,^{+0.17}_{-0.14}\,(\mathrm{syst})$ \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-The natural benchmark is the ATLAS analysis of the same collisions~\cite{ATLAS36}. Table~\ref{tab:atlas} shows that our three categories are expected to contain almost the same amount of signal and background as the five \ttH\ categories of ATLAS. Our \ttH\ efficiency is lower, 15.3\% compared with 18.9\%. The expected significance of $\val{z.exp.tot}\sigma$ is somewhat below the published 1.8, which refers to \ttH\ and \tH\ together and uses four additional
-categories. We conclude that the selection performs about as well as one can expect from these data.
-
-The observed results are quite different. ATLAS measured $0.5^{+0.6}_{-0.6}$, below the Standard Model, and we measure $\val{mu.nom}$, above it. It is tempting to combine the two uncertainties and calculate by how many standard deviations the results disagree, but this would be wrong, since both analyses look at largely the same collisions. How can they then differ at all? Both results depend on a few events. The two analyses use different photon and jet reconstruction, different classifiers,
-and different category boundaries. They also measure slightly different things, since we keep \tH\ fixed. With 9 and 6 events in the mass windows of our two most sensitive categories, two or three events that pass one selection and not the other are enough to move the result substantially. To decide whether this explains the whole difference, we would need the list of events selected by ATLAS, which is not public. The comparison is one more reason not to see a physical effect in our high central value.
-
-Later ATLAS measurements with more data found 1.4 times the Standard Model rate, between the two. The most precise determination of the coupling we are aware of for a comparable model combines many production and decay channels and gives $\kt=1.02^{+0.11}_{-0.10}$~\cite[Table~10]{ATLASkappa}. It is three times more precise than ours and in perfect agreement with Eq.~(\ref{eq:yt}).
-
-\subsubsection{Limitations and possible improvements}
-
-The limitations of this measurement fall into two groups. Some were imposed by the released data. Only the collisions of 2015 and 2016 are available in this form. The decision of the diphoton trigger, the exact isolation definition, and the variations of the photon and jet calibrations are missing, so some of our systematic uncertainties are educated guesses. There is no simulation of $t\bar{t}$ pairs with two photons, the process that probably dominates the leptonic background. The \ttH\ efficiency after the photon selection is 33\%, where ATLAS has
-39\%, and we do not know why. If our simulation underestimated the efficiency in the data by this amount, the true signal strength would be lower by the same factor.
-
-Others were our own choices. We described the peak by a Gaussian, the continuum by a single function without an alternative in the nominal fit, and did not tune the BDT. We used the same events for choosing the categories and for predicting the sensitivity. We studied these choices and found their effects to be small compared with the statistical uncertainty, but a more precise measurement could not afford them.
-
-By far the most effective improvement would be more data. As long as statistics dominates, the uncertainty falls like $\Lint^{-1/2}$, and the 139\ifb\ of the complete second run of the LHC would cut it in half. Under the same selection this would turn an expected significance of 1.5 into about $2.9\sigma$. The second most effective one is probably a validated classifier in the leptonic region, where the signal is purest. It would require simulated $t\bar{t}\gamma\gamma$ events or, as ATLAS has shown, a control sample without $b$-tagged jets.
-Finally, the sign of \kt\ cannot be determined by counting \ttH\ events, however many there are. It needs processes in which two amplitudes interfere, such as \tH\ production.
+Some limitations remain. Our \ttH\ efficiency after the photon selection is 33\%, where ATLAS has 39\%, and we could not trace the difference. The sizes of some systematic uncertainties are assumptions, and we have no simulation of the dominant leptonic background. The most effective improvement would be more data. The uncertainty falls like $\Lint^{-1/2}$, and the 139\ifb\ of the complete second run of the LHC would cut it in half.
 
 %=====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 %=====================================================================
 
-In this experiment we measured the production of Higgs bosons together with top-quark pairs in 36.1\ifb\ of ATLAS Open Data at 13\TeV, using the decay of the Higgs boson into two photons. From a simultaneous likelihood fit to the diphoton mass spectra of three categories we found a signal strength of $\muttH=\val{mu.nom}$, which corresponds to $\sigma_{\ttH}\times\Byy=\val{rate.nom}\fb$. With the Standard Model branching fraction this gives a cross section of $\sigma_{\ttH}=\val{sigma.nom}\pb$. If the rate is
-proportional to the square of the coupling, the magnitude of the top Yukawa coupling is $|y_t|=\val{yt.nom}$, corresponding to $|\kt|=\val{kappa.nom}$. The absence of \ttH\ production is disfavored at $\val{z.obs.tot}\sigma$, with $\val{z.exp.tot}\sigma$ expected.
+We measured the production of Higgs bosons together with top-quark pairs in 36.1\ifb\ of ATLAS Open Data, using the decay of the Higgs boson into two photons. A simultaneous likelihood fit to the diphoton mass spectra of three categories gives a signal strength of $\muttH=1.97^{+0.99}_{-0.81}$. The absence of \ttH\ production is disfavored at $2.81\sigma$, with $1.46\sigma$ expected. If the rate is proportional to the square of the coupling and the branching fraction is fixed, the coupling modifier is $|\kt|=1.41^{+0.32}_{-0.33}$ and the top Yukawa coupling $|y_t|=1.39^{+0.31}_{-0.33}$.
 
-These results demonstrate that the interaction between the Higgs boson and the top quark can be probed directly with publicly available data. The Standard Model claims that the mass of the top quark and its interaction with the Higgs boson are two consequences of one number, and it predicts $y_t=\val{yt.sm}$ from the mass. Our measurement is consistent with this relation within $\val{smsigma.obs.nom}\sigma$. It neither reaches the threshold for evidence of \ttH\ production nor indicates a departure from the Standard Model. The rate that we found
-is higher than predicted, but the excess rests on a few events in one category and is compatible with a statistical fluctuation.
+The Standard Model claims that the mass of the top quark and its interaction with the Higgs boson are two consequences of one number, and it predicts $y_t=0.991$ from the mass. Our measurement is consistent with this relation within $1.2\sigma$. It neither reaches the threshold for evidence of \ttH\ production nor indicates a departure from the Standard Model.
 
-The analysis also showed us where the precision of such a measurement comes from. Requiring the decay products of the top quarks improved the expected precision by a factor of 16.5, whereas the BDT and the categories together added another 19\%. A classifier is only as good as the sample it was trained on, which is why we had to give up the one in the leptonic region. Ultimately, the step from a rate to a coupling turned out to be as important as the measurement itself. As long as the coupling only affects the production, its
-magnitude is determined to 23\%. Once it is also allowed to act in the decay of the Higgs boson, where the top quark competes with the $W$ boson, a larger coupling no longer guarantees a larger rate, and the same data allow two separate regions, $\kt\in\val{kt.b.obs.nom.g68}$, one of each sign.
-
-The most important limitation is the small number of events. About six signal events were expected in total, and only about 25 sideband events determine the background in each of the two pure categories. The complete data set of the second LHC run would reduce the uncertainty by a factor of two. To interpret such a measurement properly, one would also have to determine the sign of the coupling and its effect on the decay, and this requires other processes in addition to the one studied here.
+The analysis also showed us where the precision of such a measurement comes from. Asking what a \ttH\ event must look like improved the expected uncertainty by a factor of 16.5, and the classifier and the categories together added another 19\%. A classifier is only as good as the sample it was trained on, which is why we gave up the one in the leptonic region. The step from a rate to a coupling turned out to be just as important. As long as the coupling only affects the production, its magnitude is determined to 23\%. Once it also acts in the decay, the same data allow two separate regions, one of each sign. To resolve them one needs not only more data but also other processes, such as \tH\ production, in which the sign of the coupling matters.
 
 \begin{acknowledgments}
-We thank the ATLAS Collaboration and the CERN Open Data Portal for releasing the data and the simulated samples, and the Physics~129 course staff for their guidance. The analysis uses the Python packages \textsc{uproot}, \textsc{awkward}, \textsc{NumPy}, \textsc{SciPy}, \textsc{pandas}, \textsc{matplotlib}, \textsc{XGBoost}, \textsc{scikit-learn}, and \textsc{iminuit}. This work has not been reviewed or endorsed by the ATLAS Collaboration.
+We thank the ATLAS Collaboration for releasing the data and the Physics~129 course staff for their guidance. This work has not been reviewed or endorsed by the ATLAS Collaboration.
 \end{acknowledgments}
 
-\appendix
-
-%=====================================================================
-\section{Cutflows}
-\label{app:cutflow}
-%=====================================================================
-
-Tables~\ref{tab:cutflowpho}--\ref{tab:cutflowlep} show the number of events after each requirement. Simulated events are weighted according to Eq.~(\ref{eq:weight}) and correspond to 36.1\ifb. The numbers in Table~\ref{tab:cutflowpho} contain the generator weight, the pile-up weight, and the photon scale factors. Tables~\ref{tab:cutflowhad} and \ref{tab:cutflowlep} also contain the scale factors for jets, $b$-tagging, and leptons, which is why \ttH\ starts there at 13.57 and not at 13.72 events.
-
-\begin{table*}[tb]
-\caption{\label{tab:cutflowpho}Weighted cutflow of the photon selection. Data: full range 105--160\GeV\ after the mass requirement. Efficiencies refer to the number of events produced.}
-\begin{ruledtabular}
-\begin{tabular}{lccccccc}
-Requirement & Data & \ttH & ggF & VBF & $WH$ & $ZH$ & \tH \\\hline
-Produced, \Hyy & -- & 41.56 & 3982 & 309.9 & 112.5 & 72.43 & 1.482 \\
-In released files & $3.656\times10^7$ & 22.80 & 1898 & 149.7 & 47.63 & 32.28 & 0.802 \\
-Two loose photons & $3.535\times10^7$ & 22.60 & 1898 & 149.7 & 47.58 & 32.24 & 0.799 \\
-$|\eta|$ acceptance & $3.373\times10^7$ & 22.47 & 1886 & 148.7 & 47.24 & 32.01 & 0.795 \\
-$105<\myy<160\GeV$ & $8.069\times10^6$ & 21.55 & 1881 & 146.5 & 46.39 & 31.49 & 0.762 \\
-$\pT/\myy>0.35$, 0.25 & $5.142\times10^6$ & 19.22 & 1699 & 130.1 & 41.55 & 28.16 & 0.685 \\
-Tight identification & $6.77\times10^5$ & 15.93 & 1431 & 110.2 & 34.89 & 23.86 & 0.578 \\
-Loose isolation (used) & 312\,029 & 13.72 & 1319 & 102.7 & 31.86 & 21.82 & 0.521 \\
-Tight isolation (alternative) & 227\,900 & 9.738 & 1101 & 87.87 & 26.24 & 18.02 & 0.400 \\\hline
-Efficiency, loose isolation & & 33.0\% & 33.1\% & & & & \\
-Efficiency, tight isolation & & 23.4\% & 27.7\% & & & & \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-\begin{table*}[tb]
-\caption{\label{tab:cutflowhad}Weighted cutflow of the hadronic region. Data: mass sidebands only.}
-\begin{ruledtabular}
-\begin{tabular}{lccccccc}
-Requirement & Sideband data & \ttH & ggF & VBF & $WH$ & $ZH$ & \tH \\\hline
-Photon selection & 248\,300 & 13.57 & 1319 & 103.1 & 31.80 & 21.79 & 0.516 \\
-No lepton & 247\,900 & 9.305 & 1318 & 103.0 & 26.29 & 20.34 & 0.359 \\
-$\ge3$ jets & 6\,059 & 5.982 & 30.52 & 2.044 & 2.542 & 2.346 & 0.177 \\
-$\ge1$ $b$-tagged jet & 669 & 4.374 & 2.488 & 0.106 & 0.135 & 0.510 & 0.103 \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-\begin{table*}[tb]
-\caption{\label{tab:cutflowlep}Weighted cutflow of the leptonic region. Data: mass sidebands only.}
-\begin{ruledtabular}
-\begin{tabular}{lccccccc}
-Requirement & Sideband data & \ttH & ggF & VBF & $WH$ & $ZH$ & \tH \\\hline
-$\ge1$ lepton & 452 & 4.269 & 0.168 & 0.065 & 5.510 & 1.457 & 0.157 \\
-$Z\to ee$ veto & 333 & 3.985 & 0.145 & 0.050 & 5.184 & 1.312 & 0.148 \\
-$\ge1$ jet & 160 & 3.782 & 0.038 & 0.028 & 1.683 & 0.494 & 0.127 \\
-$\ge1$ $b$-tagged jet & 23 & 2.597 & 0.019 & 0 & 0.026 & 0.021 & 0.066 \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-%=====================================================================
-\section{Configuration and performance of the classifiers}
-\label{app:bdt}
-%=====================================================================
-
-Table~\ref{tab:bdt} contains the settings and the performance of the two BDTs. The minimum leaf size of 30 events is translated to the \textsc{XGBoost} parameter \texttt{min\_child\_weight} as $30\,f_s(1-f_s)$, where $f_s$ is the fraction of signal events in the training sample, since this parameter limits the sum of $p(1-p)$ in a leaf and not the number of events. The regularization that \textsc{XGBoost} applies by default was switched off in order to make the results comparable with \textsc{scikit-learn}.
-
-The inputs are: $\pT/\myy$ and $\eta$ of both photons; $\pT/\myy$ of the photon pair; the number of jets and of $b$-tagged jets; the scalar sum of the jet \pT; \MET; \pT, $\eta$, and the $b$-tagging quantile of the four leading jets; and, for the leptonic BDT, the number of leptons and \pT\ and $\eta$ of the leading lepton. If an event has fewer than four jets, the missing \pT\ values are set to zero and the missing $\eta$ values to $-5$, which is outside the detector, so that a tree can recognize them.
-
-\begin{table}[tb]
-\caption{\label{tab:bdt}Settings and performance of the classifiers. Values in parentheses are for \textsc{scikit-learn}. The $p$-values are from Kolmogorov--Smirnov tests between the score distributions of the training and the evaluation half.}
-\begin{ruledtabular}
-\begin{tabular}{lcc}
- & Hadronic & Leptonic \\\hline
-Trees / depth / learning rate & \multicolumn{2}{c}{200 / 3 / 0.08} \\
-Random seed & \multicolumn{2}{c}{129} \\
-Input variables & 21 & 24 \\
-Signal events, training & 6\,347 & 3\,772 \\
-Background events, training & 8\,018 & 158 \\
-AUC, training & 0.913 (0.913) & 0.994 (0.989) \\
-AUC, evaluation & 0.888 (0.888) & 0.781 (0.788) \\
-$p$-value, signal & 0.002 & 0.015 \\
-$p$-value, background & 0.015 & $10^{-30}$ \\
-Control vs.\ sideband, $p$-value & 0.10 & 0.002 \\
-Best threshold & 0.76 & 0.92 \\
-$\delta\mu$ without / with threshold & 2.60 / 1.24 & 1.03 / 0.95 \\
-Used & yes & no \\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-%=====================================================================
-\section{Systematic uncertainties}
-\label{app:syst}
-%=====================================================================
-
-Table~\ref{tab:syst} lists all sources. The uncertainties from $b$-tagging, the parton shower, and the matrix element were evaluated by replacing one released ingredient by another: a second calibration of the $b$-tagging efficiency, and \ttH\ samples from other programs. Such a comparison shows how much the result depends on a choice, but it is a proxy and not a standard deviation in the strict sense. The sizes marked X were assumed because the necessary information is not released. For the photon energy scale we took a value inside the published range, and for the other photon uncertainties
-and the trigger one that is larger than published. For the jet energy scale there is no published number that applies directly to our selection, and the 3\% are our own estimate.
-
-\begin{table*}[tb]
-\caption{\label{tab:syst}Systematic uncertainties. ``Size'' is the variation applied, ``effect'' the resulting change of the \ttH\ yield in Hadronic~2\,/\,Hadronic~1\,/\,Leptonic. Origin: R, value of Ref.~\cite{ATLAS36}; E, evaluated here with released samples; T, theory reference~\cite{YR4twiki}; X, assumed. Published values for comparison are from Ref.~\cite[Sec.~7]{ATLAS36}. All sources are fully correlated between the categories except those marked $\dagger$, which are independent.}
-\begin{ruledtabular}
-\begin{tabular}{lllll}
-Source & Size & Effect on \ttH\ yield [\%] & Origin & Published \\\hline
-Luminosity & 3.2\% & 3.2 / 3.2 / 3.2 & R & 3.2\% \\
-Trigger & 1\% & 1 / 1 / 1 & X & 0.4\% \\
-Photon identification, isolation & 2\% & 2 / 2 / 2 & X & 1.8\% \\
-Photon energy scale & 0.3\% of peak position & shape & X & 0.21--0.36\% \\
-Photon energy resolution & 15\% of peak width & shape & X & 6--13\% \\
-Jet energy scale & 3\% of jet \pT & 3.3 / 1.4 / 0.7 & X & -- \\
-$b$-tagging & two calibrations & 4.5 / 5.4 / 4.1 & E & $\sim$3\% \\
-\ttH\ parton shower & Herwig7 vs.\ Pythia8 & 4.2 / 5.0 / 8.3 & E & \\
-\ttH\ matrix element & MG5\_aMC@NLO vs.\ Powheg & 1.6 / 5.6 / 2.1 & E & \\
-Simulation statistics$^\dagger$ & & 1.8 / 2.2 / 1.7 & E & \\
-\Byy & 2.1\% & 2.1 / 2.1 / 2.1 & T & \\
-$\sigma_{\ttH}^{\mathrm{SM}}$ (only for \muttH\ and \kt) & 8.3\% & 8.3 / 8.3 / 8.3 & T & \\\hline
-Heavy flavor in ggF, VBF, $WH$ & 100\% & 74 / 80 / 34 (other Higgs) & X & 100\% \\
-Gluon-fusion parton shower & Herwig7 vs.\ Pythia8 & 9 / 13 / 4 (other Higgs) & E & \\
-Simulation statistics, other Higgs$^\dagger$ & & 15 / 11 / 15 (other Higgs) & E & \\
-Cross sections of other modes & 2.0--11\% & $\leq 6$ (other Higgs) & T & \\
-Continuum model (spurious signal)$^\dagger$ & & 0.18 / 1.21 / 0.21 events & E & \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-%=====================================================================
-\section{Origin of the analysis choices}
-\label{app:choices}
-%=====================================================================
-
-Table~\ref{tab:choices} states for each major choice where it comes from. We distinguish five cases: choices reproduced from ATLAS (R), choices prescribed by the project specification~\cite{CourseSpec} (S), ATLAS methods that we had to adapt because of the released data (D), choices based on our own optimization, validation, or judgment (I), and approximations made because the required information was not available or because a simpler model was sufficient (P).
-
-\begin{table*}[tb]
-\caption{\label{tab:choices}Origin of the main choices; the letters are explained in the text. Section and table numbers without further reference are those of Ref.~\cite{ATLAS36}.}
-\begin{ruledtabular}
-\begin{tabular}{p{0.19\textwidth}p{0.05\textwidth}p{0.34\textwidth}p{0.36\textwidth}}
-Choice & Origin & This analysis & ATLAS or other source \\\hline
-Mass range & R & 105--160\GeV & same (Sec.~6) \\
-Photon kinematics & R & $|\eta|<2.37$ without 1.37--1.52; $\pT/\myy>0.35,0.25$ & same (Sec.~5.2) \\
-Photon isolation & D, I & released loose flag, chosen by $S/\sqrt B$ & calorimeter $<6.5\%$, track $<5\%$ (Sec.~5.1) \\
-Trigger & P & no requirement, 1\% uncertainty & diphoton trigger 35/25\GeV\ (Sec.~3) \\
-Jets & D & $\pT>25\GeV$, $|\eta|<2.5$ & 30\GeV\ (hadronic), 25\GeV\ (leptonic) (Table~4); 25\GeV\ in Refs.~\cite{ATLAS80,ATLASCP} \\
-Leptons & D & $\pT>10\GeV$, medium, loose isolation, muons $|\eta|<2.5$ & same, muons $|\eta|<2.7$ (Sec.~5.3) \\
-Hadronic region & R, S & no lepton, $\ge3$ jets, $\ge1$ $b$ jet & same (Sec.~8.1.1) \\
-Leptonic region & S, I & $\ge1$ lepton, $\ge1$ jet, $\ge1$ $b$ jet & $\ge2$ jets (Sec.~8.1.1); $\ge1$ $b$ jet in Ref.~\cite{ATLAS80} \\
-$Z\to ee$ veto & I & $|m_{e\gamma}-m_Z|>5\GeV$ & $|m_{e\gamma}-89\GeV|>5\GeV$ in the $VH$ category (Sec.~8.1.2) \\
-$b$-tagging efficiency & I & 70\%, from a scan of four values & 70\% (Sec.~5.3); 77\% in Refs.~\cite{ATLAS80,ATLASCP} \\
-Figure of merit & S & expected $\delta\mu$ & counting significance~\cite[Sec.~9.1]{Dickinson} \\
-BDT training background & R & data failing photon identification or isolation & same (Sec.~8.1.1) \\
-BDT inputs & D & photons, 4 jets, missing momentum & photons, up to 6 jets, missing momentum~\cite{ATLAS80} \\
-BDT settings & I & from a course exercise, not tuned & optimized~\cite[Sec.~9.2.1]{Dickinson} \\
-Sample split & S, I & 50\% training, 50\% evaluation; 60/20/20 as a check & 60/20/20~\cite[Sec.~9.2.1]{Dickinson} \\
-No leptonic BDT & I & conditions fixed beforehand, not met & cut-based (Sec.~8.1.1); BDT in Ref.~\cite{ATLAS80} \\
-Category search & I & exhaustive, $\ge10$ sideband events, $\ge5\%$ gain & exhaustive, $\sim$10 events in the fit range~\cite[Sec.~9.2.1]{Dickinson} \\
-Signal shape & P & Gaussian & double-sided Crystal Ball (Sec.~6.1) \\
-Continuum shape & P & exponential in all categories & exponential (hadronic), power law (leptonic) (Table~29) \\
-Spurious signal & D & at the peak, templates from control data & 121--129\GeV\ (Sec.~6.2); done here as a check \\
-Likelihood & S & binned, 1\GeV, nuisance parameters & unbinned (Sec.~6.3) \\
-Interval, significance & S & $\DNLL=0.5$, $Z=\sqrt{2\,\DNLL(0)}$ & same construction~\cite{Cowan} \\
-Blinding & I & 120--130\GeV & -- \\
-Coupling & S, I & $|\kt|=\sqrt{\mu}$; extended model in addition & $\kappa$ framework~\cite{ATLASkappa} \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-%=====================================================================
-\section{Additional figures}
-\label{app:figures}
-%=====================================================================
-
-This appendix contains diagnostic figures that support statements made in the main text.
-
-\emph{Photon kinematics (Fig.~\ref{fig:photonkin}).} The photons of \ttH\ events are harder than those of gluon fusion, whose leading photon peaks sharply near half the Higgs boson mass because the Higgs boson is usually produced with little transverse momentum. In \ttH\ it recoils against the top quarks, which extends the spectrum far beyond 100\GeV\ and makes \pT\ a useful input for the BDT.
-
-\emph{Trigger (Fig.~\ref{fig:trigger}).} The single-photon trigger becomes efficient only for leading photons above 120 to 150\GeV, too high for photons from a Higgs boson. The ratio of data to simulated photon pairs as a function of \pT\ is smooth and shows no step at the threshold of the diphoton trigger. This supports the assumption that our selection is unaffected by the trigger, but it cannot replace an efficiency measurement.
-
-\emph{Score threshold (Fig.~\ref{fig:threshold}).} In the hadronic region $\delta\mu$ has a clear minimum at 0.76. In the leptonic region the curve consists of steps, because single sideband events change the result.
-
-\emph{Score and mass (Fig.~\ref{fig:sculpt}).} In the hadronic region the control sample and the sidebands have similar score distributions ($p=0.10$), in the leptonic region they do not ($p=0.002$). The mass spectra of control events with low and high scores agree within their uncertainties, so the BDT does not create a peak.
-
-\emph{Sideband fits (Fig.~\ref{fig:continuum}).} In both hadronic categories the alternative with a quadratic term stays close to the exponential. In Leptonic it differs visibly: it falls faster at first and rises again above 145\GeV, which is not a plausible behavior for the continuum but a reaction to a few events at high mass. With 23 sideband events this is still compatible with the exponential ($p=\val{cat.lep.pexp2}$). It shows how little the data say about the shape in this category, and why we prefer a function that cannot follow such fluctuations.
-
-\emph{Expected scan (Fig.~\ref{fig:expscan}) and impacts (Fig.~\ref{fig:impacts}).} The scan for the Asimov data set has its minimum at 1 by construction. The impacts show by how much the fitted \muttH\ moves when one nuisance parameter is shifted by one standard deviation. In the fit to the data no nuisance parameter moves by more than 0.7 of its uncertainty (Fig.~\ref{fig:pulls}), so the data are compatible with all external constraints. The largest shift, $-0.67$, belongs to the photon energy resolution. The data prefer a slightly narrower peak than simulated.
-
-\begin{figure*}[p]
-\includegraphics[width=0.95\textwidth]{part1_photon_kinematics.png}
-\caption{\label{fig:photonkin}Photon, jet, and \MET\ distributions after the photon selection, normalized to unit area, for simulated \ttH\ events (red), gluon fusion (blue), and photon pairs without a Higgs boson (grey), and for data in the mass sidebands (points).}
-\end{figure*}
-
-\begin{figure*}[p]
-\includegraphics[width=0.90\textwidth]{part1_trigger_study.png}
-\caption{\label{fig:trigger}Study of the trigger. Left: fraction of selected events that passed the released single-photon trigger as a function of the \pT\ of the leading photon. Right: shape of the photon \pT\ spectrum in data relative to simulated photon pairs.}
-\end{figure*}
-
-\begin{figure*}[p]
-\includegraphics[width=0.90\textwidth]{part3_threshold_scan.png}
-\caption{\label{fig:threshold}Expected $\delta\mu$ of the hadronic and the leptonic region as a function of the minimum BDT score, from simulated \ttH\ events of the evaluation half and fits to the data sidebands.}
-\end{figure*}
-
-\begin{figure*}[p]
-\includegraphics[width=0.85\textwidth]{part3_score_and_mass_sculpting.png}
-\caption{\label{fig:sculpt}Top: BDT scores of simulated \ttH\ events, control-region data, and sideband data in the hadronic (left) and leptonic (right) region. Bottom: diphoton mass of control-region events with low and high scores.}
-\end{figure*}
-
-\begin{figure*}[p]
-\includegraphics[width=0.97\textwidth]{part5_continuum_fits.png}
-\caption{\label{fig:continuum}Fits to the data sidebands before the unblinding: exponential with its uncertainty and the alternative with a quadratic term in the exponent.}
-\end{figure*}
-
-\begin{figure}[p]
-\includegraphics[width=\columnwidth]{part6_expected_nll_scan.png}
-\caption{\label{fig:expscan}Expected profile likelihood scan for the Standard Model (Asimov data set), made before the unblinding.}
-\end{figure}
-
-\begin{figure}[p]
-\includegraphics[width=\columnwidth]{part6_observed_impacts.png}
-\caption{\label{fig:impacts}Change of the fitted \muttH\ when one nuisance parameter is fixed at $\pm1$ and all others are fitted again.}
-\end{figure}
-
-\begin{figure}[p]
-\includegraphics[width=\columnwidth]{part6_nuisance_pulls.png}
-\caption{\label{fig:pulls}Fitted values of the nuisance parameters in units of their external uncertainties. A value of zero means that the data agree with the external information.}
-\end{figure}
-
-%=====================================================================
-\section{Coverage and alternative interpretations}
-\label{app:coverage}
-%=====================================================================
-
-Table~\ref{tab:coverage} contains the results of the large pseudo-experiment study of Sec.~\ref{sec:fit}. In these simulations not only the event counts but also the central values of the external constraints fluctuate, as they would if the auxiliary measurements were repeated.
-
-\begin{table}[tb]
-\caption{\label{tab:coverage}Pseudo-experiments for different true values of \muttH, 6\,000 each. The pull is $(\hat\mu-\mu_{\mathrm{true}})$ divided by the uncertainty. The statistical uncertainty of the coverage is 0.6\% (68.3\% intervals) and 0.3\% (95\% intervals).}
-\begin{ruledtabular}
-\begin{tabular}{lcccc}
-True \muttH & 0.5 & 1 & 2 & 3 \\\hline
-Median of $\hat\mu$ & 0.48 & 0.98 & 1.99 & 2.96 \\
-Pull width & 1.04 & 1.03 & 1.00 & 1.01 \\
-Coverage, 68.3\% interval [\%] & 66.0 & 66.9 & 69.0 & 67.9 \\
-Coverage, 95\% interval [\%] & 93.8 & 94.2 & 95.0 & 94.9 \\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-For completeness, Table~\ref{tab:kappacorr} contains the allowed values of \kt\ for the corrected $tHjb$ normalization, in the same form as Table~\ref{tab:kappa}.
-
-\begin{table}[tb]
-\caption{\label{tab:kappacorr}Allowed values of \kt\ with the corrected $tHjb$ normalization. The asterisk marks the limit of the studied range.}
-\begin{ruledtabular}
-\begin{tabular}{ll}
-Assumption & Allowed values of \kt \\\hline
-\multicolumn{2}{l}{\emph{Observed, global}}\\
-\Byy\ fixed, 68.3\% & $\val{kt.fix.obs.yr.g68}$\\
-\Byy\ fixed, 95\% & $\val{kt.fix.obs.yr.g95}$\\
-All processes, 68.3\% & $\val{kt.b.obs.yr.g68}$\\
-All processes, 95\% & $\val{kt.b.obs.yr.g95}$\\
-\multicolumn{2}{l}{\emph{Expected for the Standard Model, global}}\\
-All processes, 68.3\% & $\val{kt.b.exp.yr.g68}$\\
-All processes, 95\% & $\val{kt.b.exp.yr.g95}^{*}$\\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-\clearpage
 \bibliography{references}
 
 \end{document}

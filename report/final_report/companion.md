@@ -1,6 +1,6 @@
 # Companion to the final report
 
-This document is for the authors. It is not part of the report. The report is [main.tex](main.tex); all numbers come from the notebook `ttH_yukawa_analysis.ipynb` through `numbers.tex`.
+This document is for the authors. It is not part of the report. The report is [main.tex](main.tex), condensed to 10 pages. All numbers come from the notebook `ttH_yukawa_analysis.ipynb`; they are typed out in `main.tex` so that the file is easy to edit. The long version with all tables, cutflows, and cross-checks is kept as [`../extended_report/`](../extended_report/).
 
 ## 1. Final results
 
@@ -23,23 +23,27 @@ Do not say: "evidence", "observation", "we found 12 ttH events", "κ_t is larger
 
 ## 2. Grading criteria
 
-| # | Criterion | Where in the report | Status |
+Section, table, and figure numbers refer to the condensed paper, `ttH_final_report.pdf`.
+
+| # | Criterion | Where in the paper | Status |
 |---|---|---|---|
-| 1 | Signatures of Higgs production and decay | I B 3, I B 4, III A, III B; Table I | met |
-| 2 | Concept of background | I B 5, III E 2, III E 3 | met |
-| 3 | Identifying backgrounds from signal signatures | III B (Figs. 3, 5), III C | met |
-| 4 | Coupling, cross section, and event rate | I B 1, I B 2, III F 4, III G 1 | met |
-| 5 | Dependence on several couplings | III G 2; Figs. 15, 16; Table V | met, as an illustration: efficiencies do not depend on κ_t in our model |
-| 6 | Differential cross section | I B 2, Eq. (7); III B, Fig. 3 | **partly met**: explained, and normalized *reconstructed* distributions are shown. No differential cross section is measured (no unfolding) |
-| 7 | Role of Monte Carlo simulation | II B, III E | met |
-| 8 | Event selection: rejection versus loss of signal | I B 6, III A, III B; Tables X to XII | met |
-| 9 | Uncertainty, significance, central value | I B 6, III F | met |
-| 10 | Categorization | III D; Table III | met |
-| 11 | Targeted top-quark selection | III B; Figs. 3 to 5 | met |
-| 12 | Machine learning | III C; Appendix B | met for the hadronic region. The leptonic BDT was trained, failed the validation, and was dropped |
-| 13 | Log-likelihood analysis | III F; Figs. 11 to 14 | met |
-| 14 | Systematic uncertainties | III E 4; Appendix C | met. The sizes of some sources are assumptions, marked as such |
-| 15 | Independent optimization and testing | II C, III D | **partly met**: the training sample is independent and the signal region was blinded. The boundaries were chosen on the events that also give the *expected* sensitivity. A nested test puts the resulting optimism at 0.020 of δμ ≈ 0.79 |
+| 1 | Signatures of Higgs production and decay | I C; Table I | met |
+| 2 | Concept of background | I C, II E | met |
+| 3 | Identifying backgrounds from signal signatures | I C, III A; Figs. 3, 4 | met |
+| 4 | Coupling, cross section, and event rate | I A, I B (Eqs. 2 to 4), III D, III E | met |
+| 5 | Dependence on several couplings | I B, III E; Figs. 1, 9 | met, as an illustration: efficiencies do not depend on κ_t in our model |
+| 6 | Differential cross section | I B, III A; Fig. 3 | **partly met**: explained, and normalized *reconstructed* distributions are shown. No differential cross section is measured (no unfolding) |
+| 7 | Role of Monte Carlo simulation | II A, II E | met |
+| 8 | Event selection: rejection versus loss of signal | II B, II C, III A; Table I | met |
+| 9 | Uncertainty, significance, central value | II C, II G, III D | met |
+| 10 | Categorization | II D, III B, III C; Tables III, IV | met |
+| 11 | Targeted top-quark selection | II B, III A; Figs. 3, 4 | met |
+| 12 | Machine learning | II D, III B; Figs. 5, 6 | met for the hadronic region. The leptonic BDT was trained, failed the validation, and was dropped |
+| 13 | Log-likelihood analysis | II G, III D; Figs. 7, 8 | met |
+| 14 | Systematic uncertainties | II E, II F; Table II | met. The sizes of some sources are assumptions, marked as such |
+| 15 | Independent optimization and testing | II C, III C | **partly met**: the training sample is independent and the signal region was blinded. The boundaries were chosen on the events that also give the *expected* sensitivity. A nested test puts the resulting optimism at 0.020 of δμ ≈ 0.79 |
+
+The results the specification asks for: μ (Eq. 12), κ_t (Eq. 14), significance (III D), ΔNLL scan (Fig. 8), sensitivity step by step (Table IV).
 
 ## 3. Main differences from the ATLAS analysis (arXiv:1802.04146)
 
@@ -55,7 +59,7 @@ Do not say: "evidence", "observation", "we found 12 ttH events", "κ_t is larger
 
 ## 4. What to be ready to defend
 
-1. **The hadronic BDT would also miss two of the conditions fixed beforehand for the leptonic one** (AUC gap 0.025 instead of 0.02, and the KS p-values). It was kept by judgment. The report says so in III C.
+1. **The hadronic BDT would also miss two of the conditions fixed beforehand for the leptonic one** (AUC gap 0.025 instead of 0.02, and the KS p-values). It was kept by judgment. The report says so in III B.
 2. **The tHjb metadata error.** The nominal result uses the wrong value because it was frozen. The effect on μ is −0.04, but it decides which sign of κ_t is preferred.
 3. **ttH efficiency 33.0%, ATLAS 39.1%.** The cause is unknown.
 4. **The excess comes from Hadronic 2.** Without it, μ = 1.28 and the significance is 1.45σ.
@@ -67,7 +71,7 @@ Do not say: "evidence", "observation", "we found 12 ttH events", "κ_t is larger
 
 ## 5. Information you need to supply or confirm
 
-* **Author line.** None of the documents names the authors. "Aalyan Aamir" is inferred from your account and file names. Confirm it, and add your lab partner if the report is joint. Change it in `main.tex` (line 33) and in the `Repository` entry of `references.bib`.
+* **Author line.** None of the documents names the authors. "Aalyan Aamir" is inferred from your account and file names. Confirm it, and add your lab partner if the report is joint. Change it in `main.tex` (the `\author` line) and in the `Repository` entry of `references.bib`.
 * **Your own words.** The project specification asks for the Method in your own words. Treat this text as a draft to revise, and check what the course expects you to disclose about the use of AI tools.
 * **The acknowledgments.** Add anyone who helped.
 * **Figure labels.** Some figures carry an "ATLAS Open Data" label from the plotting style. The text states that the work is not endorsed by ATLAS.
@@ -75,11 +79,10 @@ Do not say: "evidence", "observation", "we found 12 ttH events", "κ_t is larger
 
 ## 6. Decisions made while writing
 
-1. **Structure.** The specification requires four sections: Introduction, Method, Results, Conclusion. Your writing instructions have six. The specification takes precedence, so Theory is a subsection of the Introduction and the Discussion is a subsection of the Results.
-2. **Headline numbers.** The frozen nominal result is the headline. The corrected one is given next to it and never replaces it.
-3. **κ_t formulas.** The report only uses the verified 13 TeV formulas (Part 9 of the notebook). The figures of Part 7 use older formulas and do not appear. The rate figure was redrawn with the verified formulas in Part 9.9 and replaces nothing in Part 7.
-4. **Order of the checks.** Everything done after the unblinding is labeled as such in the text.
+1. **Structure.** The specification requires exactly four sections: Introduction, Method, Results, Conclusion. The workflow of last year's example paper (physics, dataset, event selection, statistics, conclusion) is nested inside them.
+2. **What was cut** from the 32-page version: all appendices, the full cutflows, the origin-of-choices table, the complete systematics list, the table of alternative fits, the table of κ_t sets, the ATLAS comparison table, and 17 figures. They remain in the extended report.
+3. **What was added:** Feynman diagrams (Fig. 1, drawn in LaTeX) and Table I, which combines cross sections with a short cutflow.
+4. **Headline numbers.** The frozen nominal result is the headline. The corrected one is given next to it (Table V) and never replaces it.
 5. **The sign of κ_t.** The best fit of the full model is at negative κ_t by a negligible amount. The report treats the two signs as equally compatible with the data.
 6. **Comparison with ATLAS.** No number of standard deviations is quoted for the difference, because the data sets overlap.
 7. **Symbols.** The resonant background count is called R (H in the notebook), to avoid confusion with the Higgs boson.
-8. **Length.** About 22 pages plus appendices. The specification sets no limit. If you need to shorten it, III H, Fig. 7, and Fig. 14 are the easiest to move or cut.
