@@ -55,7 +55,7 @@ Do not say: "evidence", "observation", "we found 12 ttH events", "κ_t is larger
 
 ## 4. What to be ready to defend
 
-1. **The hadronic BDT also missed two of the conditions that were fixed beforehand** (AUC gap 0.025 instead of 0.02, and the KS p-values). It was kept by judgment. The report says so in III C.
+1. **The hadronic BDT would also miss two of the conditions fixed beforehand for the leptonic one** (AUC gap 0.025 instead of 0.02, and the KS p-values). It was kept by judgment. The report says so in III C.
 2. **The tHjb metadata error.** The nominal result uses the wrong value because it was frozen. The effect on μ is −0.04, but it decides which sign of κ_t is preferred.
 3. **ttH efficiency 33.0%, ATLAS 39.1%.** The cause is unknown.
 4. **The excess comes from Hadronic 2.** Without it, μ = 1.28 and the significance is 1.45σ.
