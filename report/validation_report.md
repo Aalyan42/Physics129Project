@@ -34,6 +34,7 @@
 * **Parts 0–8, code:** unchanged. All 94 code cells, their printed outputs and all figures are identical to `nominal-v1` after a complete new run.
 * **Parts 0–6.3, text (frozen before unblinding):** unchanged, except one new row in the opening table of contents. Superseded statements are listed in Section 9.11.
 * **Parts 6.4–8, text:** wrong statements corrected and marked "*[Corrected …]*".
+  (Later the notebook text was shortened to brief notes; the marks were dropped and only the corrected statements kept. The full text is in the git history, commit `a62f86f`.)
 * **Part 9:** new.
 
 ## 3. Issue by issue
