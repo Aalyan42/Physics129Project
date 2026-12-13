@@ -23,8 +23,10 @@ saved in [`figures/`](figures/) for the report.
 | File | Content |
 |---|---|
 | [`report/validation_report.md`](report/validation_report.md) | every issue of the technical review: what was checked, numbers, decisions, open points |
-| [`report/ttH_manuscript.pdf`](report/ttH_manuscript.pdf) | the scientific report |
-| [`report/ttH_manuscript_overleaf.zip`](report/ttH_manuscript_overleaf.zip) | LaTeX source for Overleaf (New Project → Upload Project) |
+| [`report/ttH_final_report.pdf`](report/ttH_final_report.pdf) | **the final report** |
+| [`report/ttH_final_report_overleaf.zip`](report/ttH_final_report_overleaf.zip) | its LaTeX source for Overleaf (New Project → Upload Project), also in [`report/final_report/`](report/final_report/) |
+| [`report/final_report/companion.md`](report/final_report/companion.md) | final numbers, grading-criteria table, differences from ATLAS, open points, writing decisions |
+| [`report/ttH_manuscript.pdf`](report/ttH_manuscript.pdf), [`.zip`](report/ttH_manuscript_overleaf.zip) | earlier, shorter draft, superseded by the final report |
 | [`results/`](results/) | all result tables (CSV) and `report_numbers.tex`, written by Part 9 of the notebook |
 
 The numbers in the LaTeX text are read from `numbers.tex`, a copy of `results/report_numbers.tex`.
